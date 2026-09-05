@@ -459,14 +459,14 @@ func securityHeaders(next http.Handler) http.Handler {
 		// Control referrer information
 		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
 
-		// Content Security Policy - restrict resource loading
-		// 'unsafe-inline' needed for Tailwind CSS and inline scripts (HTMX attributes)
-		// CDN domains allowed for Tailwind, HTMX, and Google Fonts
+		// Content Security Policy: everything is served from this process
+		// (compiled CSS, htmx, fonts, images). 'unsafe-inline' stays for the
+		// page scripts and the style attributes the templates use.
 		csp := "default-src 'self'; " +
-			"script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://unpkg.com; " +
-			"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+			"script-src 'self' 'unsafe-inline'; " +
+			"style-src 'self' 'unsafe-inline'; " +
 			"img-src 'self' data:; " +
-			"font-src 'self' https://fonts.gstatic.com; " +
+			"font-src 'self'; " +
 			"connect-src 'self'; " +
 			"frame-ancestors 'none'; " +
 			"form-action 'self'; " +

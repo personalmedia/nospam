@@ -8,8 +8,10 @@
 #       pruning go.mod / go.sum (go mod tidy),
 #    3. scanning the dependency graph AND the code paths actually reached by
 #       this program with govulncheck (Go vulnerability database),
-#    4. formatting check (gofmt), static analysis (go vet) and the test suite,
-#    5. compiling with a stamped version string (-X main.version=...).
+#    4. rebuilding the web stylesheet with the Tailwind standalone CLI when
+#       templates or input.css changed (bin/css.sh, output committed),
+#    5. formatting check (gofmt), static analysis (go vet) and the test suite,
+#    6. compiling with a stamped version string (-X main.version=...).
 #
 #  Usage:
 #    bin/build.sh [options]
@@ -19,6 +21,7 @@
 #    --skip-update        Do not run `go get -u ./...` / `go mod tidy`.
 #                         Use this for reproducible builds from a locked go.mod.
 #    --skip-vuln          Do not run govulncheck. Not recommended for releases.
+#    --skip-css           Do not rebuild static/css/app.css (uses the committed file).
 #    --skip-tests         Do not run gofmt / go vet / go test.
 #    --os <GOOS>          Target OS (default: host). e.g. linux, darwin, windows
 #    --arch <GOARCH>      Target arch (default: host). e.g. amd64, arm64
@@ -53,6 +56,7 @@ MAIN_PKG="./cmd/nospam"
 DO_UPDATE=1
 DO_VULN=1
 DO_TESTS=1
+DO_CSS=1
 BUILD_ALL=0
 TARGET_OS="$(go env GOOS 2>/dev/null || echo linux)"
 TARGET_ARCH="$(go env GOARCH 2>/dev/null || echo amd64)"
@@ -83,6 +87,7 @@ while [[ $# -gt 0 ]]; do
         --skip-update)  DO_UPDATE=0 ;;
         --skip-vuln)    DO_VULN=0 ;;
         --skip-tests)   DO_TESTS=0 ;;
+        --skip-css)     DO_CSS=0 ;;
         --all)          BUILD_ALL=1 ;;
         --os)           [[ $# -ge 2 ]] || fail "--os requires a value"; TARGET_OS="$2"; shift ;;
         --arch)         [[ $# -ge 2 ]] || fail "--arch requires a value"; TARGET_ARCH="$2"; shift ;;
@@ -98,7 +103,7 @@ cd "$PROJECT_ROOT"
 mkdir -p "$OUTPUT_DIR"
 
 # ---------------------------------------------------------------- step 1 ----
-step "1/5  Checking Go toolchain"
+step "1/6  Checking Go toolchain"
 command -v go >/dev/null 2>&1 || fail "go is not installed or not on PATH (https://go.dev/dl/)" 2
 
 REQUIRED_GO="$(go list -m -f '{{.GoVersion}}' 2>/dev/null || sed -n 's/^go \([0-9.]*\).*/\1/p' go.mod)"
@@ -111,7 +116,7 @@ fi
 ok "toolchain OK"
 
 # ---------------------------------------------------------------- step 2 ----
-step "2/5  Updating Go dependencies"
+step "2/6  Updating Go dependencies"
 if [[ $DO_UPDATE -eq 1 ]]; then
     info "go get -u ./...   (upgrade every direct and indirect module to latest)"
     go get -u ./...
@@ -128,7 +133,7 @@ else
 fi
 
 # ---------------------------------------------------------------- step 3 ----
-step "3/5  Scanning for known vulnerabilities (govulncheck)"
+step "3/6  Scanning for known vulnerabilities (govulncheck)"
 if [[ $DO_VULN -eq 1 ]]; then
     # govulncheck must be compiled with the same Go release that builds this
     # project, otherwise it cannot load the packages. Running it through
@@ -159,7 +164,22 @@ else
 fi
 
 # ---------------------------------------------------------------- step 4 ----
-step "4/5  Formatting, vet and tests"
+step "4/6  Web stylesheet (Tailwind standalone CLI)"
+if [[ $DO_CSS -eq 1 ]]; then
+    CSS_OUT="internal/web/static/css/app.css"
+    if [[ -n "$(find internal/web/templates internal/web/assets -newer "$CSS_OUT" -type f 2>/dev/null)" || ! -f "$CSS_OUT" ]]; then
+        info "templates or input.css changed; running bin/css.sh"
+        bin/css.sh
+        ok "rebuilt $CSS_OUT ($(wc -c < "$CSS_OUT") bytes)"
+    else
+        ok "$CSS_OUT is newer than its sources"
+    fi
+else
+    info "skipped (--skip-css)"
+fi
+
+# ---------------------------------------------------------------- step 5 ----
+step "5/6  Formatting, vet and tests"
 if [[ $DO_TESTS -eq 1 ]]; then
     info "gofmt -l ."
     UNFORMATTED="$(gofmt -l . 2>/dev/null | grep -v '^bin/' || true)"
@@ -176,8 +196,8 @@ else
     info "skipped (--skip-tests)"
 fi
 
-# ---------------------------------------------------------------- step 5 ----
-step "5/5  Compiling"
+# ---------------------------------------------------------------- step 6 ----
+step "6/6  Compiling"
 if [[ -z "$VERSION" ]]; then
     VERSION="$(git describe --tags --always --dirty 2>/dev/null || echo dev)"
 fi
@@ -209,3 +229,7 @@ ls -lh "$OUTPUT_DIR" | grep -E "${BINARY_NAME}" | sed 's/^/    /'
 if [[ $BUILD_ALL -eq 0 && "$TARGET_OS" == "$(go env GOOS)" && "$TARGET_ARCH" == "$(go env GOARCH)" ]]; then
     printf '\n    Run it:  %s/%s --help\n' "$OUTPUT_DIR" "$BINARY_NAME"
 fi
+
+
+systemctl stop nospam
+systemctl start nospam

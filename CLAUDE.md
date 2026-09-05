@@ -155,7 +155,8 @@ Every user-facing string of the CLI and the web UI comes from `internal/i18n/loc
 - `internal/web/server.go` - All routes and handlers, wizard state in cookies, CSRF protection
 - `internal/web/templates/` - HTML templates (layout.html, dashboard.html, brokers.html, history.html, setup/*.html)
 - `internal/web/templates/partials/` - HTMX partial templates (broker-list.html, history-list.html)
-- `internal/web/static/` - Tailwind CSS and HTMX JS
+- `internal/web/assets/input.css` + `tailwind.config.js` - stylesheet source (self-hosted fonts, design system, Tailwind directives)
+- `internal/web/static/css/app.css` - compiled, committed output of `bin/css.sh` (Tailwind standalone CLI, no Node). Rebuild after editing templates or input.css; `bin/build.sh` does it when sources are newer. No CDN: every asset (CSS, htmx, fonts, logos) is served by the binary and the CSP allows only `'self'`.
 - `internal/email/brevo.go` - Brevo API email sender
 
 **Email Providers Supported:**

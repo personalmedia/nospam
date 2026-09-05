@@ -136,3 +136,25 @@ func TestPageKey(t *testing.T) {
 		}
 	}
 }
+
+// TestNoThirdPartyAssets guards the "nothing leaves your machine" promise:
+// every script, stylesheet and font a page loads must come from this server.
+func TestNoThirdPartyAssets(t *testing.T) {
+	ts := newTestServer(t)
+	_, body := get(t, ts, "/setup", nil)
+	for _, bad := range []string{`<script src="http`, `<link rel="stylesheet" href="http`, `<link href="http`, "cdn.tailwindcss.com", "unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com"} {
+		if strings.Contains(body, bad) {
+			t.Errorf("page loads a third-party asset: %s", bad)
+		}
+	}
+	for _, path := range []string{"/static/css/app.css", "/static/js/htmx.min.js", "/static/fonts/outfit-latin.woff2"} {
+		resp, _ := get(t, ts, path, nil)
+		if resp.StatusCode != 200 {
+			t.Errorf("%s: status %d", path, resp.StatusCode)
+		}
+	}
+	resp, _ := get(t, ts, "/", nil)
+	if csp := resp.Header.Get("Content-Security-Policy"); strings.Contains(csp, "https://") || strings.Contains(csp, "unsafe-eval") {
+		t.Errorf("CSP still allows third-party hosts or eval: %s", csp)
+	}
+}

@@ -2,6 +2,7 @@
 /nospam
 /bin/*
 !/bin/build.sh
+!/bin/css.sh
 *.exe
 *.dll
 *.so
