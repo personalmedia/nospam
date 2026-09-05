@@ -153,7 +153,7 @@ The broker database now includes 750+ brokers from the Privacy Rights Clearingho
 
 **Running the Web UI:**
 ```bash
-./nospam serve          # Starts on localhost:8080
+./nospam serve          # Starts on localhost:8189
 ./nospam serve -p 3000  # Custom port
 ```
 

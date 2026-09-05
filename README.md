@@ -1,131 +1,84 @@
 # NOSPAM.PM
 
-Take back your privacy. NOSPAM.PM sends data removal requests to 750+ data brokers on your behalf—for free.
+Free, open-source data removal requests to 750+ data brokers.
 
-You know those sites like Spokeo, BeenVerified, and Whitepages that have your home address, phone number, and family members' names? They're called data brokers, and there are hundreds of them. Services like Incogni and DeleteMe charge $100+/year to send opt-out requests to these companies. NOSPAM.PM does the same thing, but it's open source and completely free.
+Data brokers such as Spokeo, BeenVerified and Whitepages collect and sell your home address, phone number and family details. Paid services (Incogni, DeleteMe) charge $80–130 a year to send opt-out requests to them. NOSPAM.PM sends the same GDPR, CCPA or generic removal requests from your own account, tracks the replies, and tells you which brokers still need a manual step.
 
-### What to Expect
+NOSPAM.PM is a fork of [Eraser](https://github.com/digisamroc/eraser) by digisamroc. Thank you for building it and releasing it under an open license. This fork renames the project, moves to Go 1.27, adds the Brevo email provider and a release build script, and replaces the CSRF library with the Go standard library.
 
-**The good:** NOSPAM.PM automatically sends removal request emails to 750+ data brokers. Many brokers process these requests automatically—you send the email, they remove your data, done.
+## What to expect
 
-**The reality:** Some brokers require additional steps. They might send you a confirmation link to click, ask you to fill out a form on their website, or request identity verification. NOSPAM.PM tracks these responses and shows you exactly what needs manual attention.
+- Most brokers comply. GDPR and CCPA oblige them to, and many others honour requests anyway.
+- Roughly a quarter of brokers reply asking for a confirmation click, a web form or an identity check. NOSPAM.PM detects those replies and lists them in the Pipeline view.
+- Brokers have 30–45 days to act. Data gets re-collected, so run it again every month or so.
 
-**The bottom line:** You're not paying $100+/year, and you're taking real action to protect your privacy. Even with some manual steps, NOSPAM.PM handles the heavy lifting and gives you a fighting chance against the data broker industry.
+## Install
 
----
-
-## The Easy Way (Web Interface)
-
-If you're not comfortable with command-line tools, NOSPAM.PM has a visual interface that runs in your web browser.
-
-### What You'll Need
-
-1. **Go** installed on your computer ([download here](https://go.dev/dl/))
-2. A **Gmail account** to send emails from (with an App Password—setup instructions below)
-
-### Getting Started
-
-**Step 1: Download NOSPAM.PM**
-
-Open your terminal (on Mac, search for "Terminal"; on Windows, use PowerShell) and run:
+Requires [Go 1.27+](https://go.dev/dl/).
 
 ```bash
 git clone https://github.com/personalmedia/nospam.git
 cd nospam
-go build -o nospam ./cmd/nospam
+bin/build.sh
 ```
 
-**Step 2: Start the Web Interface**
+`bin/build.sh` updates dependencies, runs `govulncheck`, runs the tests and writes a static binary to `bin/nospam`. Run `bin/build.sh --help` for the options (`--skip-update` for a reproducible build from the committed `go.mod`, `--all` to cross-compile).
+
+## Email provider
+
+NOSPAM.PM sends from your own account through one of:
+
+| Provider | Setup | Daily cap used |
+|----------|-------|----------------|
+| **Brevo** (default) | [Create an API key](https://app.brevo.com/settings/keys/api) and verify your sender address in Brevo. Put the key in the config or export `BREVO_API_KEY`. | 300 |
+| Gmail SMTP | Enable 2-Step Verification, then create an [App Password](https://myaccount.google.com/apppasswords) (16 characters). Your normal password will not work. | 250 |
+
+Large sends are chunked across days automatically to stay under the cap.
+
+## Web interface
 
 ```bash
-./nospam serve
+bin/nospam serve          # http://localhost:8189
+bin/nospam serve -p 3000  # custom port
 ```
 
-Open your browser and go to `http://localhost:8080`
+The setup wizard collects your profile and email settings and sends a test email. The dashboard then lets you browse brokers, send requests one at a time or in bulk, follow history, and work through the Pipeline of replies that need attention.
 
-**Step 3: Complete the Setup Wizard**
-
-The wizard walks you through entering your personal information (the data brokers need this to find your records) and setting up email. Just follow the prompts.
-
-**Step 4: Send Removal Requests**
-
-From the dashboard, you can:
-- Browse the list of 750+ data brokers
-- Send requests one at a time or in bulk
-- Track which requests have been sent and their status
-
-That's it. The whole process takes about 10 minutes to set up, and then NOSPAM.PM handles the rest.
-
-### Setting Up Gmail
-
-NOSPAM.PM uses your Gmail account to send removal requests. You'll need to create an "App Password" (Google doesn't allow third-party apps to use your regular password).
-
-**One-time setup (takes 2 minutes):**
-
-1. Go to your [Google Account](https://myaccount.google.com)
-2. Enable **2-Factor Authentication** if you haven't already (Security → 2-Step Verification)
-3. Go to [App Passwords](https://myaccount.google.com/apppasswords)
-4. Select "Mail" and your device, then click "Generate"
-5. Copy the 16-character password (looks like `xxxx xxxx xxxx xxxx`)
-
-That's the password you'll use in NOSPAM.PM's setup wizard. Your regular Gmail password won't work.
-
-**Daily sending limits:** Gmail allows ~500 emails per day. NOSPAM.PM automatically chunks large sends across multiple days (250/day to stay safe) so you don't hit rate limits.
-
----
-
-## For Developers: CLI Usage
-
-If you prefer the command line, NOSPAM.PM has a full CLI.
-
-### Installation
+## Command line
 
 ```bash
-git clone https://github.com/personalmedia/nospam.git
-cd nospam
-go build -o nospam ./cmd/nospam
+bin/nospam init              # interactive config
+bin/nospam send --dry-run    # preview without sending
+bin/nospam send              # send removal requests
+bin/nospam status            # history and stats (--limit 50 for more)
 ```
-
-### Quick Start
-
-```bash
-# Interactive setup
-./nospam init
-
-# Preview what would be sent (no emails go out)
-./nospam send --dry-run
-
-# Send removal requests to all brokers
-./nospam send
-
-# Check your history
-./nospam status
-```
-
-### Commands
 
 | Command | What it does |
 |---------|--------------|
-| `nospam init` | Interactive config setup |
-| `nospam send` | Send removal requests |
-| `nospam send --dry-run` | Preview without sending |
-| `nospam list-brokers` | Show all 750+ brokers |
-| `nospam status` | View history and stats |
-| `nospam status --limit 50` | Show more history |
-| `nospam add-broker` | Add a custom broker |
-| `nospam serve` | Start web interface |
-| `nospam serve -p 3000` | Web interface on custom port |
+| `init` | Create `~/.nospam/config.yaml` interactively |
+| `send` | Send removal requests (`--dry-run` to preview) |
+| `list-brokers` | Show the broker database |
+| `add-broker` | Add a broker interactively |
+| `status` | Request history and statistics |
+| `serve` | Start the web interface |
+| `monitor` | Read broker replies from your inbox (`--once`, `--watch`, `--days N`) |
+| `pipeline` | Show which replies still need action |
+| `confirm` | Click confirmation links from replies (`--pending`, `--url`, `--dry-run`) |
+| `fill` | Fill opt-out web forms with browser automation (`--pending`, `--url`, `--headless=false --wait` for CAPTCHAs) |
+| `cleanup-bounces` | Find bounced broker addresses (`--remove` to drop them) |
 
-### Configuration File
+Global flags: `--config <file>` and `--brokers <file>` override the default config and broker database paths.
 
-Your config lives at `~/.nospam/config.yaml`. Here's the full schema:
+## Configuration
+
+Config lives at `~/.nospam/config.yaml` (see `config.example.yaml`). The file holds personal data, so keep it out of git; it is written with owner-only permissions.
 
 ```yaml
 profile:
   first_name: Jane
   last_name: Doe
   email: jane@example.com
-  # Optional but helps brokers find your records
+  # Optional, but helps brokers find your records
   address: "123 Main Street"
   city: "San Francisco"
   state: "CA"
@@ -135,48 +88,37 @@ profile:
   date_of_birth: "1990-01-15"
 
 email:
-  provider: brevo   # or "smtp"
-  from: jane@example.com  # must be a verified Brevo sender
-
+  provider: brevo         # or "smtp"
+  from: jane@example.com  # a verified Brevo sender
   brevo:
     api_key: xkeysib-...  # or leave empty and export BREVO_API_KEY
-
-  # Alternative: Gmail SMTP
   # smtp:
   #   host: smtp.gmail.com
   #   port: 465
   #   username: jane@gmail.com
-  #   password: your-16-char-app-password  # From Google App Passwords
+  #   password: your-app-password
   #   use_tls: true
 
 options:
-  template: generic  # or "gdpr" or "ccpa"
-  rate_limit_ms: 2000  # delay between emails
+  template: generic       # gdpr, ccpa or generic
+  rate_limit_ms: 2000     # delay between emails
+  # regions: [us, global] # only target some regions
+  # excluded_brokers: [spokeo, whitepages]
 
-  # Optional: only target specific regions
-  # regions:
-  #   - us
-  #   - global
-
-  # Optional: skip specific brokers
-  # excluded_brokers:
-  #   - spokeo
-  #   - whitepages
+# Optional: read broker replies for monitor / pipeline / confirm / fill
+inbox:
+  enabled: true
+  provider: gmail         # gmail, outlook or imap
+  email: jane@gmail.com
+  password: your-app-password
+  auto_archive: true      # move processed replies to the NOSPAM.PM folder
 ```
 
-### Email Templates
+Templates: **gdpr** (EU Article 17 right to erasure), **ccpa** (California Consumer Privacy Act) and **generic** (cites several laws, works anywhere; the default).
 
-NOSPAM.PM includes three templates:
+## Brokers
 
-- **GDPR** — Invokes Article 17 "Right to Erasure" under EU law
-- **CCPA** — Invokes California Consumer Privacy Act rights
-- **Generic** — References multiple privacy laws, works anywhere
-
-The generic template is a good default if you're not sure.
-
-### Adding Brokers
-
-The broker database is at `data/brokers.yaml`. To add one:
+The database is `data/brokers.yaml`. Add entries with `bin/nospam add-broker` or by hand:
 
 ```yaml
 - id: example-broker
@@ -184,125 +126,30 @@ The broker database is at `data/brokers.yaml`. To add one:
   email: privacy@example.com
   website: https://example.com
   opt_out_url: https://example.com/optout
-  region: us  # us, eu, or global
-  category: people-search  # people-search, marketing, or background-check
+  region: us               # us, eu or global
+  category: people-search  # people-search, marketing or background-check
 ```
 
-Or use the interactive command:
+## Project layout
 
-```bash
-./nospam add-broker
 ```
-
----
-
-## Automate It with GitHub Actions
-
-Want NOSPAM.PM to run automatically every month? Fork the repo and set up GitHub Actions.
-
-### Setup
-
-1. Fork this repository
-2. Go to Settings → Secrets and Variables → Actions
-3. Add these secrets:
-
-**Required:**
-| Secret | Value |
-|--------|-------|
-| `NOSPAM_FIRST_NAME` | Your first name |
-| `NOSPAM_LAST_NAME` | Your last name |
-| `NOSPAM_EMAIL` | Your Gmail address |
-| `NOSPAM_EMAIL_PROVIDER` | `smtp` |
-| `NOSPAM_TEMPLATE` | `gdpr`, `ccpa`, or `generic` |
-| `NOSPAM_SMTP_HOST` | `smtp.gmail.com` |
-| `NOSPAM_SMTP_PORT` | `465` |
-| `NOSPAM_SMTP_USERNAME` | Your Gmail address |
-| `NOSPAM_SMTP_PASSWORD` | Your Gmail App Password |
-
-**Optional (but recommended):**
-| Secret | Value |
-|--------|-------|
-| `NOSPAM_ADDRESS` | Street address |
-| `NOSPAM_CITY` | City |
-| `NOSPAM_STATE` | State |
-| `NOSPAM_ZIP_CODE` | ZIP code |
-| `NOSPAM_COUNTRY` | Country |
-| `NOSPAM_PHONE` | Phone number |
-
-The workflow runs on the 1st of every month. You can also trigger it manually from the Actions tab.
-
----
-
-## Security Notes
-
-- **Your config file contains personal data.** Don't commit it to git. The file is created with restricted permissions (readable only by you).
-- **Use app passwords, not your real password.** For Gmail, this is required. For other providers, it's still a good idea.
-- **Consider using a dedicated email.** This keeps your removal request activity separate from your main inbox.
-
----
-
-## Does This Actually Work?
-
-Yes, with caveats:
-
-- **Most brokers comply.** They're legally required to under GDPR (EU) and CCPA (California). Even brokers not covered by these laws often honor requests to avoid liability.
-- **Some require manual steps.** About 20-30% of brokers will respond asking you to:
-  - Click a confirmation link (NOSPAM.PM detects these and shows them to you)
-  - Fill out an opt-out form on their website (NOSPAM.PM tracks these as "pending tasks")
-  - Verify your identity via email reply
-- **It's not instant.** Brokers have up to 30-45 days to process requests (varies by law). Some are faster.
-- **You'll need to repeat this.** Data brokers buy and sell data continuously. Running NOSPAM.PM monthly keeps you off their lists.
-
-**The Pipeline view** in NOSPAM.PM's web UI shows you exactly which brokers need manual attention. It's not fully automated, but it's free—and it does the tedious work of sending 750+ emails and tracking responses for you.
-
----
-
-## How It Compares
-
-| Service | Price | Brokers | Open Source |
-|---------|-------|---------|-------------|
-| **NOSPAM.PM** | Free | 750+ | Yes |
-| Incogni | $77/year | 180+ | No |
-| DeleteMe | $129/year | 750+ | No |
-| Privacy Duck | $500+/year | 500+ | No |
-
----
+cmd/nospam/          CLI entry point
+internal/broker/     Broker database loading and filtering
+internal/config/     Configuration
+internal/email/      Brevo and SMTP senders
+internal/inbox/      IMAP monitoring and reply classification
+internal/browser/    Confirmation links and form automation
+internal/history/    SQLite request tracking
+internal/template/   Email templates
+internal/web/        Web UI
+data/brokers.yaml    Broker database
+bin/build.sh         Release build script
+```
 
 ## Contributing
 
-Contributions are welcome. The most helpful things:
+Pull requests are welcome, especially new brokers, better template wording, and bug fixes.
 
-- **Adding brokers** — The database at `data/brokers.yaml` can always use more entries
-- **Template improvements** — Better wording for removal requests
-- **Bug fixes** — Found something broken? PRs welcome
-- **Documentation** — Typos, clarifications, better examples
+## License and credits
 
----
-
-## Project Structure
-
-```
-nospam/
-├── cmd/nospam/main.go       # CLI entry point
-├── internal/
-│   ├── broker/              # Broker loading and filtering
-│   ├── config/              # Configuration handling
-│   ├── email/               # Brevo API and SMTP senders
-│   ├── history/             # SQLite request tracking
-│   ├── template/            # Email template rendering
-│   └── web/                 # Web UI server and handlers
-├── data/brokers.yaml        # 750+ broker database
-└── config.example.yaml      # Example configuration
-```
-
----
-
-## License
-
-MIT — do whatever you want with it.
-
----
-
-## Disclaimer
-
-This tool sends legitimate data removal requests based on privacy laws. It's not legal advice. Not all brokers are required to comply with all requests, and response times vary. But it works, and it's free.
+MIT, inherited from [Eraser](https://github.com/digisamroc/eraser). This tool sends legitimate removal requests under existing privacy laws. It is not legal advice, not every broker must comply with every request, and response times vary.
