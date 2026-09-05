@@ -199,7 +199,7 @@ func printRows(indent string, rows []row) {
 		if r.icon != "" {
 			icon = r.icon + " "
 		}
-		fmt.Printf("%s%s%s:%s %v\n", indent, icon, r.label, pad, r.value)
+		fmt.Printf("%s%s%s%s%s %v\n", indent, icon, r.label, L.T("cli.common.colon"), pad, r.value)
 	}
 }
 

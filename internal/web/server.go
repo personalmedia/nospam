@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"log"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -23,6 +24,7 @@ import (
 	"github.com/personalmedia/nospam/internal/config"
 	"github.com/personalmedia/nospam/internal/email"
 	"github.com/personalmedia/nospam/internal/history"
+	"github.com/personalmedia/nospam/internal/i18n"
 	"github.com/personalmedia/nospam/internal/inbox"
 	emaTemplate "github.com/personalmedia/nospam/internal/template"
 )
@@ -147,14 +149,25 @@ func NewServer(port int, cfg *config.Config, configPath string, brokerDB *broker
 // Each page gets its own template set to avoid "content" block conflicts
 func (s *Server) parseTemplates() (map[string]*template.Template, error) {
 	funcs := template.FuncMap{
-		"formatTime": func(t time.Time) string {
-			return t.Format("Jan 2, 2006 3:04 PM")
-		},
-		"formatDate": func(t time.Time) string {
-			return t.Format("Jan 2, 2006")
-		},
+		// Dates take the page's localizer: {{formatDate $.Loc .SentAt}}
+		"formatTime": i18n.FormatDateTime,
+		"formatDate": i18n.FormatDate,
+		// Stored enum values -> display labels: {{label $.Loc "status" .Status}}
+		"label":  i18n.Label,
+		"reason": i18n.Reason,
 		"add": func(a, b int) int {
 			return a + b
+		},
+		// dict builds template data for messages with placeholders:
+		// {{.Loc.T "web.<page>.<id>" (dict "Name" .Name)}}
+		"dict": func(kv ...any) map[string]any {
+			d := make(map[string]any, len(kv)/2)
+			for i := 0; i+1 < len(kv); i += 2 {
+				if k, ok := kv[i].(string); ok {
+					d[k] = kv[i+1]
+				}
+			}
+			return d
 		},
 	}
 
@@ -375,6 +388,10 @@ func (s *Server) setupRouter() *chi.Mux {
 	// Same-origin browser requests and non-browser clients (curl) pass through.
 	r.Use(http.NewCrossOriginProtection().Handler)
 
+	// UI language: cookie, then Accept-Language. See internal/i18n.
+	r.Use(s.localeMiddleware)
+	r.Get("/lang/{code}", s.handleLang)
+
 	// Static files
 	staticSub, _ := fs.Sub(staticFS, "static")
 	r.Handle("/static/*", http.StripPrefix("/static/", http.FileServer(http.FS(staticSub))))
@@ -519,7 +536,7 @@ func (s *Server) handleBrokers(w http.ResponseWriter, r *http.Request) {
 	region := r.URL.Query().Get("region")
 	status := r.URL.Query().Get("status")
 
-	brokers := s.getBrokersWithStatus(search, category, region, status)
+	brokers := s.getBrokersWithStatus(i18n.FromContext(r.Context()), search, category, region, status)
 
 	data := map[string]any{
 		"Title":      "Data Brokers",
@@ -628,10 +645,10 @@ func (s *Server) handleAPIBrokers(w http.ResponseWriter, r *http.Request) {
 	region := r.URL.Query().Get("region")
 	status := r.URL.Query().Get("status")
 
-	brokers := s.getBrokersWithStatus(search, category, region, status)
+	brokers := s.getBrokersWithStatus(i18n.FromContext(r.Context()), search, category, region, status)
 
 	// Returns broker list as HTML fragment for HTMX
-	s.renderPartial(w, "partials/broker-list.html", map[string]any{
+	s.renderPartial(w, r, "partials/broker-list.html", map[string]any{
 		"Brokers":  brokers,
 		"Filtered": len(brokers),
 		"Total":    len(s.brokerDB.Brokers),
@@ -640,7 +657,7 @@ func (s *Server) handleAPIBrokers(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleAPIHistory(w http.ResponseWriter, r *http.Request) {
 	// Returns history as HTML fragment for HTMX
-	s.renderPartial(w, "partials/history-list.html", map[string]any{
+	s.renderPartial(w, r, "partials/history-list.html", map[string]any{
 		"History": s.getRecentHistory(50),
 	})
 }
@@ -787,7 +804,7 @@ func (s *Server) handleAPISendAll(w http.ResponseWriter, r *http.Request) {
 		status = "pending"
 	}
 
-	toSend := s.getBrokersWithStatus(search, category, region, status)
+	toSend := s.getBrokersWithStatus(i18n.FromContext(r.Context()), search, category, region, status)
 
 	if len(toSend) == 0 {
 		w.WriteHeader(http.StatusBadRequest)
@@ -1007,7 +1024,7 @@ type BrokerWithStatus struct {
 }
 
 // getBrokersWithStatus returns brokers with their history status
-func (s *Server) getBrokersWithStatus(search, category, region, statusFilter string) []BrokerWithStatus {
+func (s *Server) getBrokersWithStatus(loc *i18n.Loc, search, category, region, statusFilter string) []BrokerWithStatus {
 	// Get all broker statuses from history
 	var brokerStatuses map[string]history.BrokerStatus
 	if s.historyStore != nil {
@@ -1052,7 +1069,7 @@ func (s *Server) getBrokersWithStatus(search, category, region, statusFilter str
 			bws.Status = string(status.Status)
 			bws.TotalSent = status.TotalSent
 			if !status.LastSent.IsZero() {
-				bws.LastSent = status.LastSent.Format("Jan 2, 2006")
+				bws.LastSent = i18n.FormatDate(loc, status.LastSent)
 			}
 		}
 
@@ -1119,38 +1136,89 @@ func (s *Server) getRecentHistory(limit int) []history.Record {
 	return records
 }
 
-func (s *Server) render(w http.ResponseWriter, name string, data any) {
+// localeMiddleware resolves the UI language for the request (cookie, then
+// Accept-Language) and stores the localizer in the context.
+func (s *Server) localeMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		loc := i18n.Get(i18n.ResolveWeb(r))
+		w.Header().Set("Content-Language", loc.Lang())
+		next.ServeHTTP(w, r.WithContext(i18n.WithLoc(r.Context(), loc)))
+	})
+}
+
+// handleLang pins the UI language in a cookie and sends the browser back to
+// the page it came from. GET is deliberate: http.CrossOriginProtection only
+// guards unsafe methods, and a cross-site link that changes the UI language
+// is harmless.
+func (s *Server) handleLang(w http.ResponseWriter, r *http.Request) {
+	code := chi.URLParam(r, "code")
+	if !i18n.IsSupported(code) {
+		http.NotFound(w, r)
+		return
+	}
+	i18n.SetCookie(w, code)
+
+	back := "/"
+	if ref, err := url.Parse(r.Referer()); err == nil && ref.Host == r.Host && strings.HasPrefix(ref.Path, "/") {
+		back = ref.RequestURI()
+	}
+	http.Redirect(w, r, back, http.StatusSeeOther)
+}
+
+// pageKey turns a template name into its catalog/nav key:
+// "setup/profile.html" -> "setup.profile", and the nav section "setup".
+func pageKey(name string) (key, section string) {
+	key = strings.TrimSuffix(name, ".html")
+	key = strings.ReplaceAll(key, "/", ".")
+	section = key
+	if i := strings.Index(key, "."); i >= 0 {
+		section = key[:i]
+	}
+	return key, section
+}
+
+// baseData adds the request's language, localizer and, for full pages, the
+// nav section, the translated title and the JS dictionary.
+func (s *Server) baseData(r *http.Request, name string, data map[string]any, fullPage bool) map[string]any {
+	if data == nil {
+		data = make(map[string]any)
+	}
+	loc := i18n.FromContext(r.Context())
+	data["Lang"] = loc.Lang()
+	data["Loc"] = loc
+	if fullPage {
+		key, section := pageKey(name)
+		data["Page"] = section
+		if loc.Has("web.title." + key) {
+			data["Title"] = loc.T("web.title." + key)
+		}
+		data["Languages"] = i18n.Supported
+		data["JS"] = i18n.JSDict(loc)
+	}
+	return data
+}
+
+// renderPartial renders an HTMX fragment without the layout.
+func (s *Server) renderPartial(w http.ResponseWriter, r *http.Request, name string, data map[string]any) {
 	tmpl, ok := s.templates[name]
 	if !ok {
 		http.Error(w, "Template not found: "+name, http.StatusInternalServerError)
 		return
 	}
-	err := tmpl.ExecuteTemplate(w, "layout", data)
+	err := tmpl.Execute(w, s.baseData(r, name, data, false))
 	if err != nil {
 		http.Error(w, "Template error: "+err.Error(), http.StatusInternalServerError)
 	}
 }
 
-func (s *Server) renderPartial(w http.ResponseWriter, name string, data any) {
-	tmpl, ok := s.templates[name]
-	if !ok {
-		http.Error(w, "Template not found: "+name, http.StatusInternalServerError)
-		return
-	}
-	// Execute the template directly without layout wrapper
-	err := tmpl.Execute(w, data)
-	if err != nil {
-		http.Error(w, "Template error: "+err.Error(), http.StatusInternalServerError)
-	}
-}
-
+// renderPage renders a full page inside the layout.
 func (s *Server) renderPage(w http.ResponseWriter, r *http.Request, name string, data map[string]any) {
 	tmpl, ok := s.templates[name]
 	if !ok {
 		http.Error(w, "Template not found: "+name, http.StatusInternalServerError)
 		return
 	}
-	err := tmpl.ExecuteTemplate(w, "layout", data)
+	err := tmpl.ExecuteTemplate(w, "layout", s.baseData(r, name, data, true))
 	if err != nil {
 		http.Error(w, "Template error: "+err.Error(), http.StatusInternalServerError)
 	}
@@ -1923,7 +1991,7 @@ func (s *Server) handleAPIResponses(w http.ResponseWriter, r *http.Request) {
 		responses, _ = s.historyStore.GetBrokerResponses(responseType, needsReview, 50)
 	}
 
-	s.renderPartial(w, "partials/response-list.html", map[string]any{
+	s.renderPartial(w, r, "partials/response-list.html", map[string]any{
 		"Responses": responses,
 	})
 }
@@ -1940,7 +2008,7 @@ func (s *Server) handleAPITasks(w http.ResponseWriter, r *http.Request) {
 		tasks, _ = s.historyStore.GetPendingTasks(history.TaskType(taskType), status)
 	}
 
-	s.renderPartial(w, "partials/task-list.html", map[string]any{
+	s.renderPartial(w, r, "partials/task-list.html", map[string]any{
 		"Tasks":    tasks,
 		"TaskType": taskType,
 		"Status":   status,

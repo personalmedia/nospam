@@ -256,7 +256,7 @@
                     {{end}}
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-medium text-primary truncate">{{.BrokerName}}</p>
-                        <p class="text-xs text-muted">{{.TaskType}} - {{formatDate .CreatedAt}}</p>
+                        <p class="text-xs text-muted">{{.TaskType}} - {{formatDate $.Loc .CreatedAt}}</p>
                     </div>
                     <a href="/tasks/{{.ID}}" class="btn btn-sm btn-secondary">
                         Solve
