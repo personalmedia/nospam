@@ -32,7 +32,7 @@
                         <input type="text" name="first_name" id="first_name" required
                             value="{{.Profile.FirstName}}"
                             class="input {{if .Errors.first_name}}border-error{{end}}"
-                            placeholder="John">
+                            placeholder="{{.Loc.T "web.setup.profile.ph_first_name"}}">
                         {{if .Errors.first_name}}
                         <p class="mt-1 text-sm text-error">{{.Errors.first_name}}</p>
                         {{end}}
@@ -42,7 +42,7 @@
                         <input type="text" name="last_name" id="last_name" required
                             value="{{.Profile.LastName}}"
                             class="input {{if .Errors.last_name}}border-error{{end}}"
-                            placeholder="Doe">
+                            placeholder="{{.Loc.T "web.setup.profile.ph_last_name"}}">
                         {{if .Errors.last_name}}
                         <p class="mt-1 text-sm text-error">{{.Errors.last_name}}</p>
                         {{end}}
@@ -80,14 +80,14 @@
                                 <input type="text" name="city" id="city"
                                     value="{{.Profile.City}}"
                                     class="input"
-                                    placeholder="New York">
+                                    placeholder="{{.Loc.T "web.setup.profile.ph_city"}}">
                             </div>
                             <div>
                                 <label for="state" class="label">{{.Loc.T "web.setup.profile.state"}}</label>
                                 <input type="text" name="state" id="state"
                                     value="{{.Profile.State}}"
                                     class="input"
-                                    placeholder="NY">
+                                    placeholder="{{.Loc.T "web.setup.profile.ph_state"}}">
                             </div>
                             <div>
                                 <label for="zip_code" class="label">{{.Loc.T "web.setup.profile.zip"}}</label>
@@ -104,7 +104,7 @@
                                 <input type="text" name="country" id="country"
                                     value="{{.Profile.Country}}"
                                     class="input"
-                                    placeholder="USA">
+                                    placeholder="{{.Loc.T "web.setup.profile.ph_country"}}">
                             </div>
                             <div>
                                 <label for="phone" class="label">{{.Loc.T "web.setup.profile.phone"}}</label>

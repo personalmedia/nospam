@@ -52,6 +52,7 @@ var keyPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`\.N\(\s*"([a-z0-9_.-]+)"\s*[,)]`),                    // loc.N("key", n)
 	regexp.MustCompile(`\.Loc\.[TN]\s+"([a-z0-9_.-]+)"`),                     // {{.Loc.T "key"}}  {{$.Loc.N "key" n}}
 	regexp.MustCompile(`\b(?:say|sayN|wrapErr)\(\s*"([a-z0-9_.-]+)"\s*[,)]`), // CLI helpers
+	regexp.MustCompile(`pipelineLinks\(loc, "([a-z0-9_.-]+)"`),               // web notice footer
 	regexp.MustCompile(`\bt\(\s*'([a-z0-9_.-]+)'\s*[,)]`),                    // JS t('js.key')
 	regexp.MustCompile(`\bt\(\s*"([a-z0-9_.-]+)"\s*[,)]`),                    // JS t("js.key")
 }
@@ -103,8 +104,8 @@ func TestSourceKeysExist(t *testing.T) {
 	}
 }
 
-// TestNoUnusedKeys reports catalog keys that no source references, except
-// the dynamic families. Until the migration is complete it only logs.
+// TestNoUnusedKeys fails on catalog keys that no source references, except
+// the dynamic families, so translations never drift away from the code.
 func TestNoUnusedKeys(t *testing.T) {
 	used := scanSourceKeys(t)
 	var unused []string
@@ -122,6 +123,6 @@ outer:
 	}
 	sort.Strings(unused)
 	if len(unused) > 0 {
-		t.Logf("%d catalog keys are not referenced from sources yet: %s", len(unused), strings.Join(unused, ", "))
+		t.Errorf("%d catalog keys are not referenced from any source: %s", len(unused), strings.Join(unused, ", "))
 	}
 }

@@ -520,7 +520,6 @@ func (s *Server) handleDashboard(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := map[string]any{
-		"Title":         "Dashboard",
 		"Profile":       s.config.Profile,
 		"BrokerCount":   len(s.brokerDB.Brokers),
 		"RecentHistory": s.getRecentHistory(10),
@@ -540,7 +539,6 @@ func (s *Server) handleBrokers(w http.ResponseWriter, r *http.Request) {
 	brokers := s.getBrokersWithStatus(i18n.FromContext(r.Context()), search, category, region, status)
 
 	data := map[string]any{
-		"Title":      "Data Brokers",
 		"Brokers":    brokers,
 		"Categories": s.getUniqueCategories(),
 		"Regions":    s.getUniqueRegions(),
@@ -571,7 +569,6 @@ func (s *Server) handleHistory(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := map[string]any{
-		"Title":        "History",
 		"History":      filteredHistory,
 		"StatusFilter": statusFilter,
 	}
@@ -580,7 +577,6 @@ func (s *Server) handleHistory(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
 	data := map[string]any{
-		"Title":  "Settings",
 		"Config": s.config,
 	}
 	s.renderPage(w, r, "settings.html", data)
@@ -625,7 +621,6 @@ func (s *Server) handleSettingsInbox(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) renderSettingsWithMessage(w http.ResponseWriter, r *http.Request, message string, success bool) {
 	data := map[string]any{
-		"Title":        "Settings",
 		"Config":       s.config,
 		"InboxMessage": message,
 		"InboxSuccess": success,
@@ -1249,8 +1244,7 @@ func (s *Server) renderPage(w http.ResponseWriter, r *http.Request, name string,
 
 func (s *Server) handleSetupWelcome(w http.ResponseWriter, r *http.Request) {
 	data := map[string]any{
-		"Title": "Setup",
-		"Step":  "welcome",
+		"Step": "welcome",
 	}
 	s.renderPage(w, r, "setup/welcome.html", data)
 }
@@ -1286,7 +1280,6 @@ func (s *Server) handleSetupProfile(w http.ResponseWriter, r *http.Request) {
 
 		if len(errors) > 0 {
 			data := map[string]any{
-				"Title":   "Setup - Profile",
 				"Step":    "profile",
 				"Profile": profile,
 				"Errors":  errors,
@@ -1298,7 +1291,7 @@ func (s *Server) handleSetupProfile(w http.ResponseWriter, r *http.Request) {
 		// Store profile in secure server-side session (not cookie)
 		session := s.getOrCreateSession(w, r)
 		if session == nil {
-			http.Error(w, "Session error", http.StatusInternalServerError)
+			http.Error(w, i18n.FromContext(r.Context()).T("web.err.session"), http.StatusInternalServerError)
 			return
 		}
 		// Update by ID: a session created on this request has its cookie on the
@@ -1317,7 +1310,6 @@ func (s *Server) handleSetupProfile(w http.ResponseWriter, r *http.Request) {
 		profile = session.Profile
 	}
 	data := map[string]any{
-		"Title":   "Setup - Profile",
 		"Step":    "profile",
 		"Profile": profile,
 	}
@@ -1388,7 +1380,6 @@ func (s *Server) handleSetupEmail(w http.ResponseWriter, r *http.Request) {
 
 		if len(errors) > 0 {
 			data := map[string]any{
-				"Title":   "Setup - Email",
 				"Step":    "email",
 				"Profile": session.Profile,
 				"Email":   emailCfg,
@@ -1422,7 +1413,6 @@ func (s *Server) handleSetupEmail(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := map[string]any{
-		"Title":   "Setup - Email",
 		"Step":    "email",
 		"Profile": session.Profile,
 		"Email":   emailCfg,
@@ -1443,7 +1433,6 @@ func (s *Server) handleSetupTest(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := map[string]any{
-		"Title":   "Setup - Test",
 		"Step":    "test",
 		"Profile": session.Profile,
 		"Email":   session.Email,
@@ -1539,7 +1528,6 @@ func (s *Server) handleSetupComplete(w http.ResponseWriter, r *http.Request) {
 
 	if err := config.Save(s.configPath, cfg); err != nil {
 		data := map[string]any{
-			"Title": "Setup - Error",
 			"Error": err.Error(),
 		}
 		s.renderPage(w, r, "setup/complete.html", data)
@@ -1553,7 +1541,6 @@ func (s *Server) handleSetupComplete(w http.ResponseWriter, r *http.Request) {
 	s.clearSession(w, r)
 
 	data := map[string]any{
-		"Title":   "Setup Complete",
 		"Step":    "complete",
 		"Profile": session.Profile,
 	}
@@ -1710,7 +1697,6 @@ func (s *Server) handlePipeline(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := map[string]any{
-		"Title":           "Pipeline Status",
 		"PipelineStats":   pipelineStats,
 		"RecentResponses": recentResponses,
 		"PendingTasks":    pendingTasks,
@@ -1820,7 +1806,6 @@ func (s *Server) handleTasks(w http.ResponseWriter, r *http.Request) {
 	needsReviewCount := len(reviewItems)
 
 	data := map[string]any{
-		"Title":              "Action Needed",
 		"Tasks":              tasks,
 		"CompletedTasksList": completedTasksList,
 		"Forms":              forms,
@@ -1860,8 +1845,7 @@ func (s *Server) handleTaskDetail(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := map[string]any{
-		"Title": "Task Detail",
-		"Task":  task,
+		"Task": task,
 	}
 
 	s.renderPage(w, r, "task-detail.html", data)
@@ -1970,7 +1954,6 @@ func (s *Server) handleTaskHelper(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := map[string]any{
-		"Title":          fmt.Sprintf("CAPTCHA Task: %s", task.BrokerName),
 		"Task":           task,
 		"ProfileData":    profileData,
 		"OrderedProfile": orderedProfile,

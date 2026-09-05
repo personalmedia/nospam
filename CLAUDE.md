@@ -25,6 +25,7 @@ nospam/
 │   │   ├── brevo.go         # Brevo REST API implementation (default)
 │   │   └── smtp.go          # SMTP implementation
 │   ├── history/history.go   # SQLite history tracking
+│   ├── i18n/                # UI translations: locales/en.json, fr.json + locale resolution
 │   └── template/
 │       ├── template.go      # Template rendering engine
 │       └── templates/       # Email templates (embedded)
@@ -119,6 +120,16 @@ The broker database now includes 750+ brokers from the Privacy Rights Clearingho
 | `internal/template/template.go` | Email template rendering |
 | `data/brokers.yaml` | Data broker database (750+ entries) |
 | `config.example.yaml` | Example user configuration |
+
+## Internationalisation (i18n)
+
+Every user-facing string of the CLI and the web UI comes from `internal/i18n/locales/<lang>.json` (go-i18n v2 format). English is the source; French is complete. Rules:
+
+- **Never write a visible English literal in Go or templates.** CLI: `L.T("cli.x.y")`, `L.N("cli.x.count", n)`, `say(...)`. Web handlers: `loc := i18n.FromContext(r.Context())`. Templates: `{{.Loc.T "web.page.key"}}` (`$.Loc` inside `range`), `{{.Loc.N "key" .Count}}`, `{{label .Loc "status" .Status}}` for stored enum values, `{{formatDate .Loc .T}}`. Page scripts: `t('js.key', {Count: n})`.
+- **Keys** are dotted namespaces: `cli.<command>.*`, `web.<page>.*`, `web.common.*`, `js.*`, `label.<kind>.<value>`, `err.config.<code>`, `captcha.*`, `date.*`, `lang.*`. Plural entries are objects with `one`/`other`.
+- **Stored values stay English** (history statuses, task types, response types, job statuses, the `NOSPAM.PM` IMAP folder); only display goes through `i18n.Label`. Emails to brokers and the inbox classifier are not translated.
+- **Tests enforce it**: `go test ./internal/i18n/` fails if en/fr key sets differ, if a key used in sources is missing, or if a catalog key is unused. Add the key to both files in the same change.
+- **Language selection**: web = `nospam_lang` cookie then `Accept-Language` (`/lang/{code}` sets the cookie); CLI = `--lang` > `$NOSPAM_LANG` > `options.language` > `LANG`. See `docs/i18n.md` to add a language.
 
 ## Security Notes
 

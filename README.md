@@ -69,6 +69,15 @@ bin/nospam status            # history and stats (--limit 50 for more)
 
 Global flags: `--config <file>` and `--brokers <file>` override the default config and broker database paths.
 
+## Language
+
+The interface is available in English and French.
+
+- **Web UI**: follows your browser's `Accept-Language`; the EN/FR switch in the top bar pins a choice in a cookie for that browser.
+- **CLI**: `--lang fr`, or `NOSPAM_LANG=fr`, or `options.language: fr` in the config file (asked by `init`, and set from the browser language when you finish the web setup wizard); otherwise `LANG`/`LC_ALL`.
+
+Emails sent to brokers stay in English. To add a language, see [docs/i18n.md](docs/i18n.md).
+
 ## Configuration
 
 Config lives at `~/.nospam/config.yaml` (see `config.example.yaml`). The file holds personal data, so keep it out of git; it is written with owner-only permissions.
@@ -100,6 +109,7 @@ email:
   #   use_tls: true
 
 options:
+  language: en            # CLI language: en or fr (empty = detect from LANG)
   template: generic       # gdpr, ccpa or generic
   rate_limit_ms: 2000     # delay between emails
   # regions: [us, global] # only target some regions
@@ -140,6 +150,7 @@ internal/email/      Brevo and SMTP senders
 internal/inbox/      IMAP monitoring and reply classification
 internal/browser/    Confirmation links and form automation
 internal/history/    SQLite request tracking
+internal/i18n/       Message catalogs (en, fr) and locale resolution
 internal/template/   Email templates
 internal/web/        Web UI
 data/brokers.yaml    Broker database
