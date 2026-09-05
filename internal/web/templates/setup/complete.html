@@ -11,26 +11,31 @@
                 </div>
             </div>
 
-            <h1 class="font-display text-3xl font-bold text-primary mb-3">You're All Set!</h1>
+            {{if .Error}}
+            <div class="text-left p-4 rounded-xl mb-6 text-sm" style="background: rgba(239, 68, 68, 0.12); color: var(--text-primary);">
+                <strong>{{.Loc.T "web.setup.complete.save_failed"}}</strong> {{.Error}}
+            </div>
+            {{end}}
+            <h1 class="font-display text-3xl font-bold text-primary mb-3">{{.Loc.T "web.setup.complete.title"}}</h1>
             <p class="text-secondary mb-8">
-                Welcome, {{.Profile.FirstName}}! NOSPAM.PM is ready to protect your privacy.
+                {{.Loc.T "web.setup.complete.welcome" (dict "Name" .Profile.FirstName)}}
             </p>
 
             <!-- What's Next -->
             <div class="text-left p-5 rounded-xl mb-8" style="background: var(--bg-elevated);">
-                <h3 class="font-medium text-primary mb-4">What happens next:</h3>
+                <h3 class="font-medium text-primary mb-4">{{.Loc.T "web.setup.complete.next"}}</h3>
                 <div class="space-y-4">
                     <div class="flex items-start gap-3">
                         <div class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold" style="background: var(--accent-muted); color: var(--accent);">1</div>
-                        <span class="text-secondary">Browse the list of 750+ data brokers in our database</span>
+                        <span class="text-secondary">{{.Loc.T "web.setup.complete.step1"}}</span>
                     </div>
                     <div class="flex items-start gap-3">
                         <div class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold" style="background: var(--accent-muted); color: var(--accent);">2</div>
-                        <span class="text-secondary">Click "Send to All" to start sending removal requests</span>
+                        <span class="text-secondary">{{.Loc.T "web.setup.complete.step2"}}</span>
                     </div>
                     <div class="flex items-start gap-3">
                         <div class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold" style="background: var(--accent-muted); color: var(--accent);">3</div>
-                        <span class="text-secondary">Track your progress and responses in the dashboard</span>
+                        <span class="text-secondary">{{.Loc.T "web.setup.complete.step3"}}</span>
                     </div>
                 </div>
             </div>
@@ -41,13 +46,13 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <p class="text-sm text-secondary">
-                    <strong class="text-primary">Tip:</strong> Data brokers often re-add your information. Run NOSPAM.PM monthly to keep your data removed.
+                    <strong class="text-primary">{{.Loc.T "web.setup.complete.tip_label"}}</strong> {{.Loc.T "web.setup.complete.tip"}}
                 </p>
             </div>
 
             <!-- CTA -->
             <a href="/" class="btn btn-primary w-full py-3 text-lg">
-                Go to Dashboard
+                {{.Loc.T "web.setup.complete.cta"}}
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                 </svg>
@@ -55,7 +60,7 @@
         </div>
 
         <p class="text-center text-sm text-muted mt-6">
-            Your configuration has been saved locally.
+            {{.Loc.T "web.setup.complete.saved"}}
         </p>
     </div>
 </div>

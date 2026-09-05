@@ -1249,17 +1249,18 @@ func (s *Server) handleSetupProfile(w http.ResponseWriter, r *http.Request) {
 			DateOfBirth: strings.TrimSpace(r.FormValue("dob")),
 		}
 
+		loc := i18n.FromContext(r.Context())
 		errors := make(map[string]string)
 		if profile.FirstName == "" {
-			errors["first_name"] = "First name is required"
+			errors["first_name"] = loc.T("web.setup.err.first_name")
 		}
 		if profile.LastName == "" {
-			errors["last_name"] = "Last name is required"
+			errors["last_name"] = loc.T("web.setup.err.last_name")
 		}
 		if profile.Email == "" {
-			errors["email"] = "Email is required"
+			errors["email"] = loc.T("web.setup.err.email")
 		} else if err := email.ValidateEmail(profile.Email); err != nil {
-			errors["email"] = "Please enter a valid email address"
+			errors["email"] = loc.T("web.setup.err.email_invalid")
 		}
 
 		if len(errors) > 0 {
@@ -1319,6 +1320,7 @@ func (s *Server) handleSetupEmail(w http.ResponseWriter, r *http.Request) {
 			emailCfg.Provider = "brevo"
 		}
 
+		loc := i18n.FromContext(r.Context())
 		errors := make(map[string]string)
 
 		switch emailCfg.Provider {
@@ -1328,10 +1330,10 @@ func (s *Server) handleSetupEmail(w http.ResponseWriter, r *http.Request) {
 				emailCfg.From = from
 			}
 			if emailCfg.Brevo.ResolvedAPIKey() == "" {
-				errors["brevo_api_key"] = "Brevo API key is required (or export " + config.BrevoAPIKeyEnv + ")"
+				errors["brevo_api_key"] = loc.T("web.setup.err.brevo_key", map[string]any{"Env": config.BrevoAPIKeyEnv})
 			}
 			if err := email.ValidateEmail(emailCfg.From); err != nil {
-				errors["brevo_from"] = "Enter a valid sender address"
+				errors["brevo_from"] = loc.T("web.setup.err.from_invalid")
 			}
 		case "smtp":
 			// Parse SMTP configuration (Gmail SMTP)
@@ -1343,23 +1345,23 @@ func (s *Server) handleSetupEmail(w http.ResponseWriter, r *http.Request) {
 
 			// Validate required fields
 			if emailCfg.SMTP.Host == "" {
-				errors["smtp_host"] = "SMTP host is required"
+				errors["smtp_host"] = loc.T("web.setup.err.smtp_host")
 			}
 			if emailCfg.SMTP.Port == 0 {
-				errors["smtp_port"] = "SMTP port is required"
+				errors["smtp_port"] = loc.T("web.setup.err.smtp_port")
 			}
 			if emailCfg.SMTP.Username == "" {
-				errors["smtp_username"] = "Gmail address is required"
+				errors["smtp_username"] = loc.T("web.setup.err.smtp_username")
 			}
 			if emailCfg.SMTP.Password == "" {
-				errors["smtp_password"] = "App password is required"
+				errors["smtp_password"] = loc.T("web.setup.err.smtp_password")
 			}
 			// Enforce TLS when using authentication
 			if !emailCfg.SMTP.UseTLS && emailCfg.SMTP.Username != "" {
-				errors["smtp_tls"] = "TLS is required for Gmail"
+				errors["smtp_tls"] = loc.T("web.setup.err.smtp_tls")
 			}
 		default:
-			errors["provider"] = "Choose Brevo or Gmail SMTP"
+			errors["provider"] = loc.T("web.setup.err.provider")
 			emailCfg.Provider = "brevo"
 		}
 
@@ -1430,38 +1432,34 @@ func (s *Server) handleSetupTest(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleSetupTestSend(w http.ResponseWriter, r *http.Request) {
 	session := s.getSession(r)
+	loc := i18n.FromContext(r.Context())
+	esc := template.HTMLEscapeString
 
 	if session == nil || session.Email.Provider == "" {
 		w.WriteHeader(http.StatusBadRequest)
-		w.Write([]byte(`<div class="text-red-600">Email not configured. Please go back to the email step.</div>`))
+		fmt.Fprintf(w, `<div class="text-red-600">%s</div>`, esc(loc.T("web.setup.test.not_configured")))
 		return
 	}
 
 	// Create email sender with the session config
 	sender, err := email.NewSender(session.Email)
 	if err != nil {
-		w.Write([]byte(fmt.Sprintf(`
+		fmt.Fprintf(w, `
 			<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-				<strong>Configuration error:</strong> %s
-				<p class="mt-2 text-sm">Please check your email settings and try again.</p>
+				<strong>%s</strong> %s
+				<p class="mt-2 text-sm">%s</p>
 			</div>
-		`, template.HTMLEscapeString(err.Error()))))
+		`, esc(loc.T("web.setup.test.config_error")), esc(err.Error()), esc(loc.T("web.setup.test.check_settings")))
 		return
 	}
 
-	// Send test email
+	// Send test email. The subject is a fixed token: the inbox classifier
+	// recognises "NOSPAM.PM Test Email" to skip it during review.
 	testMsg := email.Message{
 		To:      session.Profile.Email,
 		From:    session.Email.From,
-		Subject: "NOSPAM.PM Test Email",
-		Body: fmt.Sprintf(`Hello %s,
-
-This is a test email from NOSPAM.PM to verify your email configuration is working correctly.
-
-If you received this email, your setup is complete and you're ready to start sending data removal requests!
-
-Best,
-NOSPAM.PM`, session.Profile.FirstName),
+		Subject: testEmailSubject,
+		Body:    loc.T("web.setup.test.body", map[string]any{"Name": session.Profile.FirstName}),
 	}
 
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
@@ -1469,36 +1467,36 @@ NOSPAM.PM`, session.Profile.FirstName),
 
 	result := sender.Send(ctx, testMsg)
 	if !result.Success {
-		errMsg := "Unknown error"
+		errMsg := loc.T("web.setup.test.unknown_error")
 		if result.Error != nil {
 			errMsg = result.Error.Error()
 		}
-		w.Write([]byte(fmt.Sprintf(`
+		fmt.Fprintf(w, `
 			<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-				<strong>Test failed:</strong> %s
-				<p class="mt-2 text-sm">Please check your email configuration and try again.</p>
+				<strong>%s</strong> %s
+				<p class="mt-2 text-sm">%s</p>
 			</div>
 			<div class="mt-4">
-				<a href="/setup/email" class="text-indigo-600 hover:text-indigo-800 font-medium">
-					Back to Email Settings
-				</a>
+				<a href="/setup/email" class="text-indigo-600 hover:text-indigo-800 font-medium">%s</a>
 			</div>
-		`, template.HTMLEscapeString(errMsg))))
+		`, esc(loc.T("web.setup.test.failed")), esc(errMsg), esc(loc.T("web.setup.test.check_config")), esc(loc.T("web.setup.test.back_to_email")))
 		return
 	}
 
-	w.Write([]byte(`
+	fmt.Fprintf(w, `
 		<div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
-			<strong>Success!</strong> Test email sent to your address.
-			<p class="mt-2 text-sm">Check your inbox (and spam folder) for the test message.</p>
+			<strong>%s</strong> %s
+			<p class="mt-2 text-sm">%s</p>
 		</div>
 		<div class="mt-4">
-			<a href="/setup/complete" class="inline-flex items-center px-6 py-3 bg-indigo-600 text-white font-medium rounded-md hover:bg-indigo-700">
-				Complete Setup
-			</a>
+			<a href="/setup/complete" class="inline-flex items-center px-6 py-3 bg-indigo-600 text-white font-medium rounded-md hover:bg-indigo-700">%s</a>
 		</div>
-	`))
+	`, esc(loc.T("web.setup.test.success")), esc(loc.T("web.setup.test.sent")), esc(loc.T("web.setup.test.check_inbox")), esc(loc.T("web.setup.test.complete")))
 }
+
+// testEmailSubject must stay in English: internal/inbox recognises it to
+// exclude the test message from the review queue.
+const testEmailSubject = "NOSPAM.PM Test Email"
 
 func (s *Server) handleSetupComplete(w http.ResponseWriter, r *http.Request) {
 	session := s.getSession(r)
@@ -1512,6 +1510,7 @@ func (s *Server) handleSetupComplete(w http.ResponseWriter, r *http.Request) {
 		Profile: session.Profile,
 		Email:   session.Email,
 		Options: config.Options{
+			Language:    i18n.FromContext(r.Context()).Lang(), // CLI default: the language chosen in the browser
 			Template:    "generic",
 			RateLimitMs: 2000,
 		},

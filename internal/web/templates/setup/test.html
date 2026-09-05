@@ -27,19 +27,19 @@
 
             <!-- Header -->
             <div class="text-center mb-8">
-                <h1 class="font-display text-2xl font-bold text-primary mb-2">Test Your Setup</h1>
-                <p class="text-secondary">Let's make sure everything works</p>
+                <h1 class="font-display text-2xl font-bold text-primary mb-2">{{.Loc.T "web.setup.test.title"}}</h1>
+                <p class="text-secondary">{{.Loc.T "web.setup.test.subtitle"}}</p>
             </div>
 
             <!-- Configuration Summary -->
             <div class="p-4 rounded-xl mb-6" style="background: var(--bg-elevated);">
-                <h3 class="font-medium text-primary mb-3">Your Configuration</h3>
+                <h3 class="font-medium text-primary mb-3">{{.Loc.T "web.setup.test.summary"}}</h3>
                 <div class="grid grid-cols-2 gap-2 text-sm">
-                    <span class="text-muted">Name:</span>
+                    <span class="text-muted">{{.Loc.T "web.setup.test.name"}}</span>
                     <span class="text-primary">{{.Profile.FirstName}} {{.Profile.LastName}}</span>
-                    <span class="text-muted">Email:</span>
+                    <span class="text-muted">{{.Loc.T "web.setup.test.email"}}</span>
                     <span class="text-primary">{{.Profile.Email}}</span>
-                    <span class="text-muted">Provider:</span>
+                    <span class="text-muted">{{.Loc.T "web.setup.test.provider"}}</span>
                     <span class="text-primary">{{if eq .Email.Provider "brevo"}}Brevo API{{else}}Gmail SMTP{{end}}</span>
                 </div>
             </div>
@@ -53,7 +53,7 @@
                 </div>
 
                 <p class="text-secondary">
-                    We'll send a test email to <strong class="text-primary">{{.Profile.Email}}</strong> to verify your setup.
+                    {{.Loc.T "web.setup.test.intro_before"}} <strong class="text-primary">{{.Profile.Email}}</strong> {{.Loc.T "web.setup.test.intro_after"}}
                 </p>
 
                 <div id="test-result"></div>
@@ -67,19 +67,19 @@
                     <span id="test-spinner" class="htmx-indicator">
                         <span class="spinner"></span>
                     </span>
-                    Send Test Email
+                    {{.Loc.T "web.setup.test.send"}}
                 </button>
 
                 <p class="text-sm text-muted">
-                    Don't see the email? Check your spam folder.
+                    {{.Loc.T "web.setup.test.spam_hint"}}
                 </p>
             </div>
 
             <!-- Skip Option -->
             <div class="pt-6 border-t border-[var(--border)] text-center">
-                <p class="text-sm text-muted mb-3">Want to skip the test?</p>
+                <p class="text-sm text-muted mb-3">{{.Loc.T "web.setup.test.skip_question"}}</p>
                 <a href="/setup/complete" class="text-accent hover:underline font-medium">
-                    Skip and Complete Setup
+                    {{.Loc.T "web.setup.test.skip"}}
                 </a>
             </div>
 
@@ -89,7 +89,7 @@
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                     </svg>
-                    Back
+                    {{.Loc.T "web.common.back"}}
                 </a>
             </div>
         </div>

@@ -19,8 +19,8 @@
 
             <!-- Header -->
             <div class="text-center mb-8">
-                <h1 class="font-display text-2xl font-bold text-primary mb-2">Your Information</h1>
-                <p class="text-secondary">This will be used in your removal requests</p>
+                <h1 class="font-display text-2xl font-bold text-primary mb-2">{{.Loc.T "web.setup.profile.title"}}</h1>
+                <p class="text-secondary">{{.Loc.T "web.setup.profile.subtitle"}}</p>
             </div>
 
             <form method="POST" action="/setup/profile" class="space-y-6">
@@ -28,7 +28,7 @@
                 <!-- Required Fields -->
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label for="first_name" class="label">First Name <span class="text-error">*</span></label>
+                        <label for="first_name" class="label">{{.Loc.T "web.setup.profile.first_name"}} <span class="text-error">*</span></label>
                         <input type="text" name="first_name" id="first_name" required
                             value="{{.Profile.FirstName}}"
                             class="input {{if .Errors.first_name}}border-error{{end}}"
@@ -38,7 +38,7 @@
                         {{end}}
                     </div>
                     <div>
-                        <label for="last_name" class="label">Last Name <span class="text-error">*</span></label>
+                        <label for="last_name" class="label">{{.Loc.T "web.setup.profile.last_name"}} <span class="text-error">*</span></label>
                         <input type="text" name="last_name" id="last_name" required
                             value="{{.Profile.LastName}}"
                             class="input {{if .Errors.last_name}}border-error{{end}}"
@@ -50,7 +50,7 @@
                 </div>
 
                 <div>
-                    <label for="email" class="label">Email Address <span class="text-error">*</span></label>
+                    <label for="email" class="label">{{.Loc.T "web.setup.profile.email"}} <span class="text-error">*</span></label>
                     <input type="email" name="email" id="email" required
                         value="{{.Profile.Email}}"
                         class="input {{if .Errors.email}}border-error{{end}}"
@@ -58,16 +58,16 @@
                     {{if .Errors.email}}
                     <p class="mt-1 text-sm text-error">{{.Errors.email}}</p>
                     {{end}}
-                    <p class="mt-1 text-sm text-muted">This email will receive responses from data brokers</p>
+                    <p class="mt-1 text-sm text-muted">{{.Loc.T "web.setup.profile.email_hint"}}</p>
                 </div>
 
                 <!-- Optional Fields -->
                 <div class="pt-6 border-t border-[var(--border)]">
-                    <p class="text-sm text-muted mb-4">Optional: Helps brokers find your records</p>
+                    <p class="text-sm text-muted mb-4">{{.Loc.T "web.setup.profile.optional"}}</p>
 
                     <div class="space-y-4">
                         <div>
-                            <label for="address" class="label">Street Address</label>
+                            <label for="address" class="label">{{.Loc.T "web.setup.profile.address"}}</label>
                             <input type="text" name="address" id="address"
                                 value="{{.Profile.Address}}"
                                 class="input"
@@ -76,21 +76,21 @@
 
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             <div class="col-span-2">
-                                <label for="city" class="label">City</label>
+                                <label for="city" class="label">{{.Loc.T "web.setup.profile.city"}}</label>
                                 <input type="text" name="city" id="city"
                                     value="{{.Profile.City}}"
                                     class="input"
                                     placeholder="New York">
                             </div>
                             <div>
-                                <label for="state" class="label">State</label>
+                                <label for="state" class="label">{{.Loc.T "web.setup.profile.state"}}</label>
                                 <input type="text" name="state" id="state"
                                     value="{{.Profile.State}}"
                                     class="input"
                                     placeholder="NY">
                             </div>
                             <div>
-                                <label for="zip_code" class="label">ZIP</label>
+                                <label for="zip_code" class="label">{{.Loc.T "web.setup.profile.zip"}}</label>
                                 <input type="text" name="zip_code" id="zip_code"
                                     value="{{.Profile.ZipCode}}"
                                     class="input"
@@ -100,14 +100,14 @@
 
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label for="country" class="label">Country</label>
+                                <label for="country" class="label">{{.Loc.T "web.setup.profile.country"}}</label>
                                 <input type="text" name="country" id="country"
                                     value="{{.Profile.Country}}"
                                     class="input"
                                     placeholder="USA">
                             </div>
                             <div>
-                                <label for="phone" class="label">Phone</label>
+                                <label for="phone" class="label">{{.Loc.T "web.setup.profile.phone"}}</label>
                                 <input type="tel" name="phone" id="phone"
                                     value="{{.Profile.Phone}}"
                                     class="input"
@@ -123,10 +123,10 @@
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                         </svg>
-                        Back
+                        {{.Loc.T "web.common.back"}}
                     </a>
                     <button type="submit" class="btn btn-primary">
-                        Continue
+                        {{.Loc.T "web.common.continue"}}
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                         </svg>

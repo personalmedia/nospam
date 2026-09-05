@@ -22,8 +22,8 @@
                         </svg>
                     </div>
                 </div>
-                <h1 class="font-display text-3xl font-bold text-primary mb-3">Welcome to NOSPAM.PM</h1>
-                <p class="text-secondary">Take control of your personal data</p>
+                <h1 class="font-display text-3xl font-bold text-primary mb-3">{{.Loc.T "web.setup.welcome.title"}}</h1>
+                <p class="text-secondary">{{.Loc.T "web.setup.welcome.subtitle"}}</p>
             </div>
 
             <!-- Features -->
@@ -35,8 +35,8 @@
                         </svg>
                     </div>
                     <div>
-                        <h3 class="font-medium text-primary">750+ Data Brokers</h3>
-                        <p class="text-sm text-muted">Send removal requests to companies selling your data</p>
+                        <h3 class="font-medium text-primary">{{.Loc.T "web.setup.welcome.f1_title"}}</h3>
+                        <p class="text-sm text-muted">{{.Loc.T "web.setup.welcome.f1_text"}}</p>
                     </div>
                 </div>
 
@@ -47,8 +47,8 @@
                         </svg>
                     </div>
                     <div>
-                        <h3 class="font-medium text-primary">100% Private</h3>
-                        <p class="text-sm text-muted">Your data stays on your computer, never sent to our servers</p>
+                        <h3 class="font-medium text-primary">{{.Loc.T "web.setup.welcome.f2_title"}}</h3>
+                        <p class="text-sm text-muted">{{.Loc.T "web.setup.welcome.f2_text"}}</p>
                     </div>
                 </div>
 
@@ -59,15 +59,15 @@
                         </svg>
                     </div>
                     <div>
-                        <h3 class="font-medium text-primary">5 Minute Setup</h3>
-                        <p class="text-sm text-muted">Quick setup using your Gmail account</p>
+                        <h3 class="font-medium text-primary">{{.Loc.T "web.setup.welcome.f3_title"}}</h3>
+                        <p class="text-sm text-muted">{{.Loc.T "web.setup.welcome.f3_text"}}</p>
                     </div>
                 </div>
             </div>
 
             <!-- CTA -->
             <a href="/setup/profile" class="btn btn-primary w-full py-3">
-                Get Started
+                {{.Loc.T "web.setup.welcome.cta"}}
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                 </svg>
@@ -75,7 +75,7 @@
         </div>
 
         <p class="text-center text-sm text-muted mt-6">
-            Open source and free forever
+            {{.Loc.T "web.setup.welcome.footer"}}
         </p>
     </div>
 </div>
