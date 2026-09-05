@@ -1,3 +1,4 @@
+{{define "logo"}}<span class="brand-logo"><img class="logo-dark" src="/static/img/nospam-white.png" alt="NOSPAM.PM"><img class="logo-light" src="/static/img/nospam-black.png" alt="NOSPAM.PM"></span>{{end}}
 {{define "layout"}}
 <!DOCTYPE html>
 <html lang="{{.Lang}}">
@@ -424,6 +425,13 @@
         }
 
         /* Theme toggle */
+        /* Brand logo: white artwork on the dark theme, black on the light theme */
+        .brand-logo img { height: 23px; width: auto; display: block; }
+        .brand-logo .logo-light { display: none; }
+        html.light .brand-logo .logo-light { display: block; }
+        html.light .brand-logo .logo-dark { display: none; }
+        .brand-logo-lg img { height: 40px; }
+
         .lang-toggle {
             text-transform: uppercase;
             font-size: 0.75rem;
@@ -578,13 +586,8 @@
             <div class="card-glass px-4 py-3">
                 <div class="flex items-center justify-between">
                     <!-- Logo -->
-                    <a href="/" class="flex items-center gap-3 text-decoration-none">
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center shadow-lg" style="box-shadow: 0 0 20px var(--accent-glow);">
-                            <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                            </svg>
-                        </div>
-                        <span class="font-display text-xl font-bold text-primary">NOSPAM.PM</span>
+                    <a href="/" class="flex items-center text-decoration-none" aria-label="NOSPAM.PM">
+                        {{template "logo" .}}
                     </a>
 
                     <!-- Desktop Navigation -->
@@ -642,10 +645,8 @@
     <footer class="border-t border-[var(--border)] mt-auto">
         <div class="max-w-6xl mx-auto py-6 px-4">
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div class="flex items-center gap-2">
-                    <svg class="w-5 h-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                    </svg>
+                <div class="flex items-center gap-3">
+                    {{template "logo" .}}
                     <span class="text-sm text-muted">{{.Loc.T "web.footer.tagline"}}</span>
                 </div>
                 <div class="flex items-center gap-4 text-sm text-muted">

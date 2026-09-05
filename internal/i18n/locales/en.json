@@ -542,7 +542,7 @@
   "web.flash.inbox_fields_required": "Email and password are required",
   "web.flash.parse_failed": "Failed to parse form",
   "web.flash.save_failed": "Failed to save configuration:",
-  "web.footer.tagline": "NOSPAM.PM - Open Source Privacy Protection",
+  "web.footer.tagline": "Open Source Privacy Protection",
   "web.forms.go_pipeline": "Go to Pipeline",
   "web.forms.none": "No forms detected yet",
   "web.forms.none_hint": "Scan your inbox to find broker response emails with opt-out forms.",

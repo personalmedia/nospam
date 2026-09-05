@@ -542,7 +542,7 @@
   "web.flash.inbox_fields_required": "L'adresse e-mail et le mot de passe sont obligatoires",
   "web.flash.parse_failed": "Formulaire illisible",
   "web.flash.save_failed": "Impossible d'enregistrer la configuration :",
-  "web.footer.tagline": "NOSPAM.PM - Protection de la vie privée, open source",
+  "web.footer.tagline": "Protection de la vie privée, open source",
   "web.forms.go_pipeline": "Aller au pipeline",
   "web.forms.none": "Aucun formulaire détecté",
   "web.forms.none_hint": "Analysez votre boîte pour trouver les réponses des brokers contenant un formulaire.",
