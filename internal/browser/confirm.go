@@ -218,29 +218,62 @@ func (h *ConfirmationHandler) isSuccessResponse(statusCode int, body string) boo
 	return statusCode == 200
 }
 
-// ExtractConfirmationStatus extracts a human-readable status from the response
-func (h *ConfirmationHandler) ExtractConfirmationStatus(result *ConfirmationResult) string {
+// Confirmation status codes returned by ConfirmationStatusCode. They are
+// stable identifiers; the UI layers translate them (catalog key
+// confirm.status.<code>).
+const (
+	ConfirmStatusSuccess     = "success"
+	ConfirmStatusExpired     = "expired"
+	ConfirmStatusAlready     = "already"
+	ConfirmStatusInvalid     = "invalid"
+	ConfirmStatusNotFound    = "not_found"
+	ConfirmStatusServerError = "server_error"
+	ConfirmStatusUnknown     = "unknown"
+)
+
+// ConfirmationStatusCode classifies the response into one of the
+// ConfirmStatus* codes.
+func (h *ConfirmationHandler) ConfirmationStatusCode(result *ConfirmationResult) string {
 	if result.Success {
-		return "Confirmation successful"
+		return ConfirmStatusSuccess
 	}
 
 	bodyLower := strings.ToLower(result.ResponseBody)
 
 	if strings.Contains(bodyLower, "expired") {
-		return "Link expired"
+		return ConfirmStatusExpired
 	}
 	if strings.Contains(bodyLower, "already") {
-		return "Already confirmed/processed"
+		return ConfirmStatusAlready
 	}
 	if strings.Contains(bodyLower, "invalid") {
-		return "Invalid link"
+		return ConfirmStatusInvalid
 	}
 	if result.StatusCode == 404 {
-		return "Link not found (404)"
+		return ConfirmStatusNotFound
 	}
 	if result.StatusCode >= 500 {
-		return "Server error"
+		return ConfirmStatusServerError
 	}
 
+	return ConfirmStatusUnknown
+}
+
+// ExtractConfirmationStatus returns an English description of the response.
+func (h *ConfirmationHandler) ExtractConfirmationStatus(result *ConfirmationResult) string {
+	switch h.ConfirmationStatusCode(result) {
+	case ConfirmStatusSuccess:
+		return "Confirmation successful"
+	case ConfirmStatusExpired:
+		return "Link expired"
+	case ConfirmStatusAlready:
+		return "Already confirmed/processed"
+	case ConfirmStatusInvalid:
+		return "Invalid link"
+	case ConfirmStatusNotFound:
+		return "Link not found (404)"
+	case ConfirmStatusServerError:
+		return "Server error"
+	}
 	return "Unknown status"
 }

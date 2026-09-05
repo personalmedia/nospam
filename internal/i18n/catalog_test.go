@@ -48,11 +48,12 @@ var dynamicPrefixes = []string{
 }
 
 var keyPatterns = []*regexp.Regexp{
-	regexp.MustCompile(`\.T\(\s*"([a-z0-9_.-]+)"\s*[,)]`), // loc.T("key")  L.T("key", data)
-	regexp.MustCompile(`\.N\(\s*"([a-z0-9_.-]+)"\s*[,)]`), // loc.N("key", n)
-	regexp.MustCompile(`\.Loc\.[TN]\s+"([a-z0-9_.-]+)"`),  // {{.Loc.T "key"}}  {{$.Loc.N "key" n}}
-	regexp.MustCompile(`\bt\(\s*'([a-z0-9_.-]+)'`),        // JS t('js.key')
-	regexp.MustCompile(`\bt\(\s*"([a-z0-9_.-]+)"`),        // JS t("js.key")
+	regexp.MustCompile(`\.T\(\s*"([a-z0-9_.-]+)"\s*[,)]`),                    // loc.T("key")  L.T("key", data)
+	regexp.MustCompile(`\.N\(\s*"([a-z0-9_.-]+)"\s*[,)]`),                    // loc.N("key", n)
+	regexp.MustCompile(`\.Loc\.[TN]\s+"([a-z0-9_.-]+)"`),                     // {{.Loc.T "key"}}  {{$.Loc.N "key" n}}
+	regexp.MustCompile(`\b(?:say|sayN|wrapErr)\(\s*"([a-z0-9_.-]+)"\s*[,)]`), // CLI helpers
+	regexp.MustCompile(`\bt\(\s*'([a-z0-9_.-]+)'`),                           // JS t('js.key')
+	regexp.MustCompile(`\bt\(\s*"([a-z0-9_.-]+)"`),                           // JS t("js.key")
 }
 
 func scanSourceKeys(t *testing.T) map[string][]string {

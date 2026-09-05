@@ -34,6 +34,11 @@ type BrowserConfig struct {
 	WindowHeight  int
 	WaitForUser   bool         // If true, pause when CAPTCHA detected for user to solve
 	WaitCallback  func() error // Called when waiting for user (e.g., to prompt in terminal)
+	// OnCaptcha is called, before WaitCallback, when a CAPTCHA is detected while
+	// WaitForUser is set. formPrefilled is true when the form fields were already
+	// filled and only the CAPTCHA (and submit) remain. The caller owns all
+	// user-facing output, so this package prints nothing itself.
+	OnCaptcha func(info CaptchaInfo, formPrefilled bool)
 }
 
 // DefaultConfig returns sensible default browser settings
@@ -145,8 +150,9 @@ func (b *Browser) NavigateAndFill(url string, brokerID string, autoSubmit bool) 
 
 		// If WaitForUser is enabled, wait for user to solve the blocking CAPTCHA
 		if b.config.WaitForUser && b.config.WaitCallback != nil {
-			fmt.Printf("⚠️  Blocking CAPTCHA detected: %s\n", blockingCaptcha.GetCaptchaDescription())
-			fmt.Println("   Please solve the CAPTCHA in the browser window...")
+			if b.config.OnCaptcha != nil {
+				b.config.OnCaptcha(blockingCaptcha, false)
+			}
 
 			// Call the callback (e.g., prompt user in terminal)
 			if err := b.config.WaitCallback(); err != nil {
@@ -186,8 +192,9 @@ func (b *Browser) NavigateAndFill(url string, brokerID string, autoSubmit bool) 
 
 		// If WaitForUser is enabled, pause for user to solve CAPTCHA
 		if b.config.WaitForUser && b.config.WaitCallback != nil {
-			fmt.Printf("⚠️  Form CAPTCHA detected: %s\n", formCaptcha.GetCaptchaDescription())
-			fmt.Println("   Form has been pre-filled. Please solve the CAPTCHA...")
+			if b.config.OnCaptcha != nil {
+				b.config.OnCaptcha(formCaptcha, true)
+			}
 
 			// Call the callback (e.g., prompt user in terminal)
 			if err := b.config.WaitCallback(); err != nil {

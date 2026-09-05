@@ -277,8 +277,8 @@ func (s *Store) GetRecentRequests(limit int) ([]Record, error) {
 }
 
 func (s *Store) GetStats() (total, sent, failed int, err error) {
-	query := `SELECT COUNT(*), SUM(CASE WHEN status='sent' THEN 1 ELSE 0 END),
-		SUM(CASE WHEN status='failed' THEN 1 ELSE 0 END) FROM removal_requests`
+	query := `SELECT COUNT(*), COALESCE(SUM(CASE WHEN status='sent' THEN 1 ELSE 0 END), 0),
+		COALESCE(SUM(CASE WHEN status='failed' THEN 1 ELSE 0 END), 0) FROM removal_requests`
 
 	err = s.db.QueryRow(query).Scan(&total, &sent, &failed)
 	if err != nil {

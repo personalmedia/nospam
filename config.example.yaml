@@ -35,6 +35,9 @@ email:
   #   use_tls: true
 
 options:
+  # Interface language for the CLI: "en" or "fr" (empty = detect from LANG)
+  language: en
+
   # Template to use: "gdpr", "ccpa", or "generic"
   template: generic
 

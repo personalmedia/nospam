@@ -5,11 +5,63 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 
 	"gopkg.in/yaml.v3"
 )
 
 const defaultRateLimitMs = 2000
+
+// ValidationError is a user-facing configuration problem. Code is a stable
+// identifier the UI layers translate (catalog key err.config.<Code>); Data
+// carries values to interpolate. Error() keeps an English rendering so the
+// error stays readable when it reaches a log.
+type ValidationError struct {
+	Field string
+	Code  string
+	Data  map[string]any
+}
+
+func (e *ValidationError) Error() string {
+	if msg, ok := validationMessages[e.Code]; ok {
+		if e.Data != nil {
+			for k, v := range e.Data {
+				msg = strings.ReplaceAll(msg, "{{."+k+"}}", fmt.Sprint(v))
+			}
+		}
+		return e.Field + ": " + msg
+	}
+	return e.Field + ": " + e.Code
+}
+
+var validationMessages = map[string]string{
+	"names_required":          "first_name and last_name are required",
+	"email_required":          "email is required",
+	"provider_required":       "provider is required",
+	"from_required":           "from address is required",
+	"brevo_key_required":      "api_key is required (or set ${{.Env}})",
+	"smtp_host_required":      "host is required",
+	"smtp_port_required":      "port is required",
+	"unknown_provider":        "unknown provider \"{{.Provider}}\" (supported: brevo, smtp)",
+	"inbox_disabled":          "monitoring is not enabled in config",
+	"inbox_email_required":    "email address is required",
+	"inbox_password_required": "password (app password) is required",
+	"inbox_server_required":   "IMAP server is required",
+	"inbox_port_required":     "IMAP port is required",
+	"insecure_permissions":    "config file {{.Path}} has insecure permissions {{.Perm}}; should be 0600",
+}
+
+func verr(field, code string, data ...map[string]any) *ValidationError {
+	e := &ValidationError{Field: field, Code: code}
+	if len(data) > 0 {
+		e.Data = data[0]
+	}
+	return e
+}
+
+// Warn receives non-fatal problems found while loading a config file (such
+// as insecure permissions). The CLI replaces it to print translated text.
+var Warn = func(err error) { fmt.Fprintf(os.Stderr, "WARNING: %v\n", err) }
 
 func checkFilePermissions(path string) error {
 	if runtime.GOOS == "windows" {
@@ -20,7 +72,7 @@ func checkFilePermissions(path string) error {
 		return err
 	}
 	if perm := info.Mode().Perm(); perm&0077 != 0 {
-		return fmt.Errorf("config file %s has insecure permissions %04o; should be 0600", path, perm)
+		return verr("config", "insecure_permissions", map[string]any{"Path": path, "Perm": fmt.Sprintf("%04o", perm)})
 	}
 	return nil
 }
@@ -104,6 +156,7 @@ type SMTPConfig struct {
 }
 
 type Options struct {
+	Language        string   `yaml:"language,omitempty"` // UI language for the CLI ("en", "fr"); empty = detect
 	Template        string   `yaml:"template"`
 	DryRun          bool     `yaml:"dry_run"`
 	RateLimitMs     int      `yaml:"rate_limit_ms"`
@@ -121,7 +174,7 @@ func DefaultConfigPath() string {
 
 func Load(path string) (*Config, error) {
 	if err := checkFilePermissions(path); err != nil {
-		fmt.Fprintf(os.Stderr, "WARNING: %v\n", err)
+		Warn(err)
 	}
 
 	data, err := os.ReadFile(path)
@@ -178,55 +231,58 @@ func Save(path string, cfg *Config) error {
 	return os.WriteFile(path, data, 0600)
 }
 
+// Validate checks the profile and email sections. It returns a
+// *ValidationError so callers can translate the problem.
 func (c *Config) Validate() error {
 	if c.Profile.FirstName == "" || c.Profile.LastName == "" {
-		return fmt.Errorf("profile: first_name and last_name are required")
+		return verr("profile", "names_required")
 	}
 	if c.Profile.Email == "" {
-		return fmt.Errorf("profile: email is required")
+		return verr("profile", "email_required")
 	}
 	if c.Email.Provider == "" {
-		return fmt.Errorf("email: provider is required")
+		return verr("email", "provider_required")
 	}
 	if c.Email.From == "" {
-		return fmt.Errorf("email: from address is required")
+		return verr("email", "from_required")
 	}
 
 	switch c.Email.Provider {
 	case "brevo":
 		if c.Email.Brevo.ResolvedAPIKey() == "" {
-			return fmt.Errorf("email.brevo: api_key is required (or set $%s)", BrevoAPIKeyEnv)
+			return verr("email.brevo", "brevo_key_required", map[string]any{"Env": BrevoAPIKeyEnv})
 		}
 	case "smtp":
 		if c.Email.SMTP.Host == "" {
-			return fmt.Errorf("email.smtp: host is required")
+			return verr("email.smtp", "smtp_host_required")
 		}
 		if c.Email.SMTP.Port == 0 {
-			return fmt.Errorf("email.smtp: port is required")
+			return verr("email.smtp", "smtp_port_required")
 		}
 	default:
-		return fmt.Errorf("email: unknown provider %q (supported: brevo, smtp)", c.Email.Provider)
+		return verr("email", "unknown_provider", map[string]any{"Provider": c.Email.Provider})
 	}
 
 	return nil
 }
 
-// ValidateInbox validates inbox configuration (only called when inbox monitoring is used)
+// ValidateInbox validates inbox configuration (only called when inbox
+// monitoring is used). It returns a *ValidationError.
 func (c *Config) ValidateInbox() error {
 	if !c.Inbox.Enabled {
-		return fmt.Errorf("inbox: monitoring is not enabled in config")
+		return verr("inbox", "inbox_disabled")
 	}
 	if c.Inbox.Email == "" {
-		return fmt.Errorf("inbox: email address is required")
+		return verr("inbox", "inbox_email_required")
 	}
 	if c.Inbox.Password == "" {
-		return fmt.Errorf("inbox: password (app password) is required")
+		return verr("inbox", "inbox_password_required")
 	}
 	if c.Inbox.Server == "" {
-		return fmt.Errorf("inbox: IMAP server is required")
+		return verr("inbox", "inbox_server_required")
 	}
 	if c.Inbox.Port == 0 {
-		return fmt.Errorf("inbox: IMAP port is required")
+		return verr("inbox", "inbox_port_required")
 	}
 	return nil
 }
