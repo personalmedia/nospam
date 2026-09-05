@@ -231,5 +231,5 @@ if [[ $BUILD_ALL -eq 0 && "$TARGET_OS" == "$(go env GOOS)" && "$TARGET_ARCH" == 
 fi
 
 
-systemctl stop nospam
-systemctl start nospam
+systemctl stop pmnospam
+systemctl start pmnospam
