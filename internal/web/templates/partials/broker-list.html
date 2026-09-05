@@ -1,6 +1,7 @@
+{{define "broker-list"}}
 <!-- Count header -->
 <div class="px-4 py-3 border-b border-[var(--border)] bg-elevated">
-    <p class="text-sm text-secondary">Showing <span class="font-medium text-primary">{{.Filtered}}</span> of <span class="font-medium text-primary">{{.Total}}</span> brokers</p>
+    <p class="text-sm text-secondary">{{.Loc.T "web.brokers.showing_before"}} <span class="font-medium text-primary">{{.Filtered}}</span> {{.Loc.T "web.brokers.showing_of"}} <span class="font-medium text-primary">{{.Total}}</span> {{.Loc.T "web.brokers.showing_after"}}</p>
 </div>
 
 <!-- Desktop Table -->
@@ -8,11 +9,11 @@
     <table class="table">
         <thead>
             <tr>
-                <th>Broker</th>
-                <th>Category</th>
-                <th>Region</th>
-                <th>Status</th>
-                <th class="text-right">Actions</th>
+                <th>{{$.Loc.T "web.brokers.col_broker"}}</th>
+                <th>{{$.Loc.T "web.brokers.col_category"}}</th>
+                <th>{{$.Loc.T "web.brokers.col_region"}}</th>
+                <th>{{$.Loc.T "web.brokers.col_status"}}</th>
+                <th class="text-right">{{$.Loc.T "web.brokers.col_actions"}}</th>
             </tr>
         </thead>
         <tbody>
@@ -26,7 +27,7 @@
                 </td>
                 <td>
                     {{if .Category}}
-                    <span class="badge badge-neutral">{{.Category}}</span>
+                    <span class="badge badge-neutral">{{label $.Loc "category" .Category}}</span>
                     {{else}}
                     <span class="text-muted">—</span>
                     {{end}}
@@ -42,17 +43,17 @@
                     {{if eq .Status "sent"}}
                     <span class="badge badge-success">
                         <span class="status-dot status-dot-success"></span>
-                        Sent
+                        {{label $.Loc "status" "sent"}}
                     </span>
                     {{else if eq .Status "failed"}}
                     <span class="badge badge-error">
                         <span class="status-dot status-dot-error"></span>
-                        Failed
+                        {{label $.Loc "status" "failed"}}
                     </span>
                     {{else}}
                     <span class="badge badge-neutral">
                         <span class="status-dot" style="background: var(--text-muted);"></span>
-                        Never sent
+                        {{$.Loc.T "web.brokers.never_sent"}}
                     </span>
                     {{end}}
                 </td>
@@ -65,14 +66,14 @@
                             hx-swap="innerHTML"
                             hx-indicator="#spinner-{{.ID}}"
                         >
-                            Send
+                            {{$.Loc.T "web.brokers.send"}}
                             <span id="spinner-{{.ID}}" class="htmx-indicator ml-1">
                                 <span class="spinner"></span>
                             </span>
                         </button>
                         {{if .OptOutURL}}
                         <a href="{{.OptOutURL}}" target="_blank" class="btn btn-ghost text-sm py-1 px-3">
-                            Opt-out
+                            {{$.Loc.T "web.brokers.opt_out"}}
                             <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                             </svg>
@@ -89,8 +90,8 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
                     </div>
-                    <p class="text-secondary mb-1">No brokers found</p>
-                    <p class="text-sm text-muted">Try adjusting your search or filters</p>
+                    <p class="text-secondary mb-1">{{$.Loc.T "web.brokers.none"}}</p>
+                    <p class="text-sm text-muted">{{$.Loc.T "web.brokers.none_hint"}}</p>
                 </td>
             </tr>
             {{end}}
@@ -109,17 +110,17 @@
             </div>
             <div id="status-mobile-{{.ID}}">
                 {{if eq .Status "sent"}}
-                <span class="badge badge-success">Sent</span>
+                <span class="badge badge-success">{{label $.Loc "status" "sent"}}</span>
                 {{else if eq .Status "failed"}}
-                <span class="badge badge-error">Failed</span>
+                <span class="badge badge-error">{{label $.Loc "status" "failed"}}</span>
                 {{else}}
-                <span class="badge badge-neutral">Pending</span>
+                <span class="badge badge-neutral">{{label $.Loc "status" "pending"}}</span>
                 {{end}}
             </div>
         </div>
         <div class="flex items-center gap-2 mb-3 text-sm">
             {{if .Category}}
-            <span class="badge badge-neutral">{{.Category}}</span>
+            <span class="badge badge-neutral">{{label $.Loc "category" .Category}}</span>
             {{end}}
             {{if .Region}}
             <span class="text-muted uppercase">{{.Region}}</span>
@@ -132,7 +133,7 @@
                 hx-target="#status-mobile-{{.ID}}"
                 hx-swap="innerHTML"
             >
-                Send Request
+                {{$.Loc.T "web.brokers.send_request"}}
             </button>
             {{if .OptOutURL}}
             <a href="{{.OptOutURL}}" target="_blank" class="btn btn-secondary py-2">
@@ -150,8 +151,9 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
         </div>
-        <p class="text-secondary mb-1">No brokers found</p>
-        <p class="text-sm text-muted">Try adjusting your search or filters</p>
+        <p class="text-secondary mb-1">{{$.Loc.T "web.brokers.none"}}</p>
+        <p class="text-sm text-muted">{{$.Loc.T "web.brokers.none_hint"}}</p>
     </div>
     {{end}}
 </div>
+{{end}}

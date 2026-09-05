@@ -11,15 +11,15 @@
                 </div>
             </div>
             <div>
-                <h1 class="font-display text-3xl font-bold text-primary">Welcome back, {{.Profile.FirstName}}</h1>
-                <p class="text-secondary mt-1">Your privacy protection overview</p>
+                <h1 class="font-display text-3xl font-bold text-primary">{{.Loc.T "web.dashboard.welcome" (dict "Name" .Profile.FirstName)}}</h1>
+                <p class="text-secondary mt-1">{{.Loc.T "web.dashboard.subtitle"}}</p>
             </div>
         </div>
         <a href="/brokers" class="btn btn-primary">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
             </svg>
-            Send Removal Requests
+            {{.Loc.T "web.dashboard.send_cta"}}
         </a>
     </div>
 
@@ -29,7 +29,7 @@
         <a href="/brokers" class="card p-5 hover:border-[var(--accent)] transition-colors cursor-pointer group">
             <div class="flex items-start justify-between">
                 <div>
-                    <p class="text-sm text-muted mb-1">Total Brokers</p>
+                    <p class="text-sm text-muted mb-1">{{.Loc.T "web.dashboard.total_brokers"}}</p>
                     <p class="font-display text-3xl font-bold text-primary">{{.Stats.TotalBrokers}}</p>
                 </div>
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform" style="background: var(--accent-muted);">
@@ -38,14 +38,14 @@
                     </svg>
                 </div>
             </div>
-            <p class="text-xs text-muted mt-3">View all brokers</p>
+            <p class="text-xs text-muted mt-3">{{.Loc.T "web.dashboard.view_brokers"}}</p>
         </a>
 
         <!-- Sent -->
         <a href="/history?status=sent" class="card p-5 hover:border-[var(--success)] transition-colors cursor-pointer group">
             <div class="flex items-start justify-between">
                 <div>
-                    <p class="text-sm text-muted mb-1">Requests Sent</p>
+                    <p class="text-sm text-muted mb-1">{{.Loc.T "web.dashboard.requests_sent"}}</p>
                     <p class="font-display text-3xl font-bold text-success">{{.Stats.Sent}}</p>
                 </div>
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform" style="background: rgba(16, 185, 129, 0.15);">
@@ -54,14 +54,14 @@
                     </svg>
                 </div>
             </div>
-            <p class="text-xs text-muted mt-3">View sent requests</p>
+            <p class="text-xs text-muted mt-3">{{.Loc.T "web.dashboard.view_sent"}}</p>
         </a>
 
         <!-- Failed -->
         <a href="/history?status=failed" class="card p-5 hover:border-[var(--error)] transition-colors cursor-pointer group">
             <div class="flex items-start justify-between">
                 <div>
-                    <p class="text-sm text-muted mb-1">Failed</p>
+                    <p class="text-sm text-muted mb-1">{{label .Loc "status" "failed"}}</p>
                     <p class="font-display text-3xl font-bold text-error">{{.Stats.Failed}}</p>
                 </div>
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform" style="background: rgba(244, 63, 94, 0.15);">
@@ -70,14 +70,14 @@
                     </svg>
                 </div>
             </div>
-            <p class="text-xs text-muted mt-3">View failed requests</p>
+            <p class="text-xs text-muted mt-3">{{.Loc.T "web.dashboard.view_failed"}}</p>
         </a>
 
         <!-- Pending -->
         <a href="/brokers?status=pending" class="card p-5 hover:border-[var(--warning)] transition-colors cursor-pointer group">
             <div class="flex items-start justify-between">
                 <div>
-                    <p class="text-sm text-muted mb-1">Pending</p>
+                    <p class="text-sm text-muted mb-1">{{label .Loc "status" "pending"}}</p>
                     <p class="font-display text-3xl font-bold text-warning">{{.Stats.Pending}}</p>
                 </div>
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform" style="background: rgba(245, 158, 11, 0.15);">
@@ -86,7 +86,7 @@
                     </svg>
                 </div>
             </div>
-            <p class="text-xs text-muted mt-3">View pending brokers</p>
+            <p class="text-xs text-muted mt-3">{{.Loc.T "web.dashboard.view_pending"}}</p>
         </a>
     </div>
 
@@ -101,15 +101,15 @@
                     </svg>
                 </div>
                 <div>
-                    <h2 class="font-display text-lg font-semibold text-primary">Response Pipeline</h2>
-                    <p class="text-sm text-muted">Track broker responses and required actions</p>
+                    <h2 class="font-display text-lg font-semibold text-primary">{{.Loc.T "web.dashboard.pipeline"}}</h2>
+                    <p class="text-sm text-muted">{{.Loc.T "web.dashboard.pipeline_text"}}</p>
                 </div>
             </div>
             <a href="/pipeline" class="btn btn-secondary">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                 </svg>
-                View Pipeline
+                {{.Loc.T "web.dashboard.view_pipeline"}}
             </a>
         </div>
 
@@ -117,22 +117,22 @@
             <!-- Awaiting Response -->
             <a href="/pipeline?status=awaiting_response" class="p-4 rounded-lg text-center hover:ring-2 hover:ring-[var(--border)] transition-all cursor-pointer" style="background: var(--bg-elevated);">
                 <p class="text-2xl font-bold text-primary">{{.PipelineStats.AwaitingResponse}}</p>
-                <p class="text-xs text-muted mt-1">Waiting for Reply</p>
+                <p class="text-xs text-muted mt-1">{{.Loc.T "web.dashboard.awaiting"}}</p>
             </a>
             <!-- Confirmed -->
             <a href="/pipeline?status=confirmed" class="p-4 rounded-lg text-center hover:ring-2 hover:ring-green-500/50 transition-all cursor-pointer" style="background: rgba(16, 185, 129, 0.1);">
                 <p class="text-2xl font-bold text-green-500">{{.PipelineStats.Confirmed}}</p>
-                <p class="text-xs text-muted mt-1">Removal Confirmed</p>
+                <p class="text-xs text-muted mt-1">{{.Loc.T "web.dashboard.confirmed"}}</p>
             </a>
             <!-- Rejected -->
             <a href="/pipeline?status=rejected" class="p-4 rounded-lg text-center hover:ring-2 hover:ring-red-500/50 transition-all cursor-pointer" style="background: rgba(244, 63, 94, 0.1);">
                 <p class="text-2xl font-bold text-red-500">{{.PipelineStats.Rejected}}</p>
-                <p class="text-xs text-muted mt-1">Request Rejected</p>
+                <p class="text-xs text-muted mt-1">{{.Loc.T "web.dashboard.rejected"}}</p>
             </a>
             <!-- Action Needed (unified: forms, confirmations, captchas, reviews) -->
             <a href="/tasks" class="p-4 rounded-lg text-center hover:ring-2 hover:ring-orange-500/50 transition-all cursor-pointer" style="background: rgba(249, 115, 22, 0.1);">
                 <p class="text-2xl font-bold text-orange-500">{{.PipelineStats.PendingTasks}}</p>
-                <p class="text-xs text-muted mt-1">Action Needed</p>
+                <p class="text-xs text-muted mt-1">{{.Loc.T "web.dashboard.action_needed"}}</p>
             </a>
         </div>
 
@@ -142,10 +142,10 @@
                 <svg class="w-5 h-5 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                 </svg>
-                <span class="text-sm font-medium text-orange-600">{{.PipelineStats.PendingTasks}} item{{if gt .PipelineStats.PendingTasks 1}}s{{end}} need{{if eq .PipelineStats.PendingTasks 1}}s{{end}} your attention</span>
+                <span class="text-sm font-medium text-orange-600">{{.Loc.N "web.dashboard.attention" .PipelineStats.PendingTasks}}</span>
             </div>
             <span class="btn btn-primary text-xs px-3 py-1.5">
-                View Tasks
+                {{.Loc.T "web.dashboard.view_tasks"}}
             </span>
         </a>
         {{end}}
@@ -157,7 +157,7 @@
         <!-- Progress Ring Card -->
         {{if gt .Stats.TotalBrokers 0}}
         <div class="card p-6">
-            <h2 class="font-display text-lg font-semibold text-primary mb-6">Coverage Progress</h2>
+            <h2 class="font-display text-lg font-semibold text-primary mb-6">{{.Loc.T "web.dashboard.coverage"}}</h2>
             <div class="flex items-center gap-8">
                 <!-- SVG Progress Ring -->
                 <div class="relative">
@@ -169,7 +169,7 @@
                     </svg>
                     <div class="absolute inset-0 flex flex-col items-center justify-center">
                         <span class="font-display text-2xl font-bold text-primary" id="progress-percent">0%</span>
-                        <span class="text-xs text-muted">complete</span>
+                        <span class="text-xs text-muted">{{.Loc.T "web.dashboard.complete"}}</span>
                     </div>
                 </div>
                 <div class="flex-1">
@@ -177,21 +177,21 @@
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="status-dot status-dot-success"></span>
-                                <span class="text-sm text-secondary">Sent</span>
+                                <span class="text-sm text-secondary">{{label .Loc "status" "sent"}}</span>
                             </div>
                             <span class="text-sm font-medium text-primary">{{.Stats.Sent}}</span>
                         </div>
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="status-dot status-dot-warning"></span>
-                                <span class="text-sm text-secondary">Pending</span>
+                                <span class="text-sm text-secondary">{{label .Loc "status" "pending"}}</span>
                             </div>
                             <span class="text-sm font-medium text-primary">{{.Stats.Pending}}</span>
                         </div>
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="status-dot status-dot-error"></span>
-                                <span class="text-sm text-secondary">Failed</span>
+                                <span class="text-sm text-secondary">{{label .Loc "status" "failed"}}</span>
                             </div>
                             <span class="text-sm font-medium text-primary">{{.Stats.Failed}}</span>
                         </div>
@@ -218,8 +218,8 @@
         <!-- Recent Activity Card -->
         <div class="card p-6">
             <div class="flex items-center justify-between mb-6">
-                <h2 class="font-display text-lg font-semibold text-primary">Recent Activity</h2>
-                <a href="/history" class="text-sm text-accent hover:underline">View all</a>
+                <h2 class="font-display text-lg font-semibold text-primary">{{.Loc.T "web.dashboard.recent"}}</h2>
+                <a href="/history" class="text-sm text-accent hover:underline">{{.Loc.T "web.dashboard.view_all"}}</a>
             </div>
 
             {{if .RecentHistory}}
@@ -244,9 +244,9 @@
                         <p class="text-xs text-muted">{{formatDate $.Loc .SentAt}}</p>
                     </div>
                     {{if eq .Status "sent"}}
-                    <span class="badge badge-success">Sent</span>
+                    <span class="badge badge-success">{{label $.Loc "status" "sent"}}</span>
                     {{else}}
-                    <span class="badge badge-error">Failed</span>
+                    <span class="badge badge-error">{{label $.Loc "status" "failed"}}</span>
                     {{end}}
                 </div>
                 {{end}}
@@ -258,8 +258,8 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                     </svg>
                 </div>
-                <p class="text-secondary mb-1">No activity yet</p>
-                <p class="text-sm text-muted">Start sending removal requests to see your history</p>
+                <p class="text-secondary mb-1">{{.Loc.T "web.dashboard.no_activity"}}</p>
+                <p class="text-sm text-muted">{{.Loc.T "web.dashboard.no_activity_hint"}}</p>
             </div>
             {{end}}
         </div>
@@ -267,26 +267,26 @@
 
     <!-- Quick Actions -->
     <div class="mt-8 card p-6">
-        <h2 class="font-display text-lg font-semibold text-primary mb-4">Quick Actions</h2>
+        <h2 class="font-display text-lg font-semibold text-primary mb-4">{{.Loc.T "web.dashboard.quick_actions"}}</h2>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <a href="/brokers" class="btn btn-secondary justify-start">
                 <svg class="w-5 h-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                 </svg>
-                Browse Data Brokers
+                {{.Loc.T "web.dashboard.browse"}}
             </a>
             <a href="/history" class="btn btn-secondary justify-start">
                 <svg class="w-5 h-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                View History
+                {{.Loc.T "web.dashboard.view_history"}}
             </a>
             <a href="/settings" class="btn btn-secondary justify-start">
                 <svg class="w-5 h-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
-                Update Settings
+                {{.Loc.T "web.dashboard.settings"}}
             </a>
         </div>
     </div>

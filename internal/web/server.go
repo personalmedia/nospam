@@ -686,9 +686,12 @@ func (s *Server) handleAPIDeleteFailed(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleAPISendOne(w http.ResponseWriter, r *http.Request) {
 	// Rate limiting - prevent abuse of email sending
+	loc := i18n.FromContext(r.Context())
+	esc := template.HTMLEscapeString
+
 	if !s.rateLimiter.Allow("send") {
 		w.WriteHeader(http.StatusTooManyRequests)
-		w.Write([]byte(`<span class="text-yellow-600">Rate limit exceeded. Please wait a moment before sending more emails.</span>`))
+		fmt.Fprintf(w, `<span class="text-yellow-600">%s</span>`, esc(loc.T("web.send.rate_limited")))
 		return
 	}
 
@@ -697,27 +700,27 @@ func (s *Server) handleAPISendOne(w http.ResponseWriter, r *http.Request) {
 	br := s.brokerDB.FindByID(brokerID)
 	if br == nil {
 		w.WriteHeader(http.StatusNotFound)
-		w.Write([]byte(`<span class="text-red-600">Broker not found</span>`))
+		fmt.Fprintf(w, `<span class="text-red-600">%s</span>`, esc(loc.T("web.send.broker_not_found")))
 		return
 	}
 
 	if s.config == nil || s.config.Email.Provider == "" {
 		w.WriteHeader(http.StatusBadRequest)
-		w.Write([]byte(`<span class="text-red-600">Email not configured. <a href="/setup" class="underline">Configure now</a></span>`))
+		fmt.Fprintf(w, `<span class="text-red-600">%s <a href="/setup" class="underline">%s</a></span>`, esc(loc.T("web.send.not_configured")), esc(loc.T("web.send.configure_now")))
 		return
 	}
 
 	// Create email sender
 	sender, err := email.NewSender(s.config.Email)
 	if err != nil {
-		w.Write([]byte(fmt.Sprintf(`<span class="text-red-600">Error: %s</span>`, template.HTMLEscapeString(err.Error()))))
+		fmt.Fprintf(w, `<span class="text-red-600">%s %s</span>`, esc(loc.T("web.send.error")), esc(err.Error()))
 		return
 	}
 
 	// Generate email content using template engine
 	rendered, err := s.tmplEngine.Render("generic", s.config.Profile, *br)
 	if err != nil {
-		w.Write([]byte(fmt.Sprintf(`<span class="text-red-600">Template error: %s</span>`, template.HTMLEscapeString(err.Error()))))
+		fmt.Fprintf(w, `<span class="text-red-600">%s %s</span>`, esc(loc.T("web.send.template_error")), esc(err.Error()))
 		return
 	}
 
@@ -757,13 +760,13 @@ func (s *Server) handleAPISendOne(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if result.Success {
-		w.Write([]byte(`<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Sent</span>`))
+		fmt.Fprintf(w, `<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">%s</span>`, esc(i18n.Label(loc, "status", "sent")))
 	} else {
-		errMsg := "Unknown error"
+		errMsg := loc.T("web.send.unknown_error")
 		if result.Error != nil {
 			errMsg = result.Error.Error()
 		}
-		w.Write([]byte(fmt.Sprintf(`<span class="text-red-600" title="%s">Failed</span>`, template.HTMLEscapeString(errMsg))))
+		fmt.Fprintf(w, `<span class="text-red-600" title="%s">%s</span>`, esc(errMsg), esc(i18n.Label(loc, "status", "failed")))
 	}
 }
 
@@ -771,9 +774,11 @@ func (s *Server) handleAPISendAll(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
 	// Rate limiting - prevent abuse of bulk email sending
+	loc := i18n.FromContext(r.Context())
+
 	if !s.rateLimiter.Allow("send-all") {
 		w.WriteHeader(http.StatusTooManyRequests)
-		json.NewEncoder(w).Encode(map[string]string{"error": "Rate limit exceeded. Please wait before sending another batch."})
+		json.NewEncoder(w).Encode(map[string]string{"error": loc.T("web.api.rate_limited")})
 		return
 	}
 
@@ -781,7 +786,7 @@ func (s *Server) handleAPISendAll(w http.ResponseWriter, r *http.Request) {
 	if activeJob := s.jobManager.GetActive(); activeJob != nil {
 		w.WriteHeader(http.StatusConflict)
 		json.NewEncoder(w).Encode(map[string]any{
-			"error":  "A send job is already in progress",
+			"error":  loc.T("web.api.job_running"),
 			"job_id": activeJob.ID,
 		})
 		return
@@ -789,7 +794,7 @@ func (s *Server) handleAPISendAll(w http.ResponseWriter, r *http.Request) {
 
 	if s.config == nil || s.config.Email.Provider == "" {
 		w.WriteHeader(http.StatusBadRequest)
-		json.NewEncoder(w).Encode(map[string]string{"error": "Email not configured. Please configure email settings first."})
+		json.NewEncoder(w).Encode(map[string]string{"error": loc.T("web.api.email_not_configured")})
 		return
 	}
 
@@ -804,11 +809,11 @@ func (s *Server) handleAPISendAll(w http.ResponseWriter, r *http.Request) {
 		status = "pending"
 	}
 
-	toSend := s.getBrokersWithStatus(i18n.FromContext(r.Context()), search, category, region, status)
+	toSend := s.getBrokersWithStatus(loc, search, category, region, status)
 
 	if len(toSend) == 0 {
 		w.WriteHeader(http.StatusBadRequest)
-		json.NewEncoder(w).Encode(map[string]string{"error": "No pending brokers to send to."})
+		json.NewEncoder(w).Encode(map[string]string{"error": loc.T("web.api.no_pending")})
 		return
 	}
 
@@ -1205,10 +1210,23 @@ func (s *Server) renderPartial(w http.ResponseWriter, r *http.Request, name stri
 		http.Error(w, "Template not found: "+name, http.StatusInternalServerError)
 		return
 	}
-	err := tmpl.Execute(w, s.baseData(r, name, data, false))
+	payload := s.baseData(r, name, data, false)
+	// A partial wrapped in {{define "<base name>"}} is also included by full
+	// pages; execute that block rather than the (empty) root template.
+	var err error
+	if block := tmpl.Lookup(partialBlockName(name)); block != nil {
+		err = block.Execute(w, payload)
+	} else {
+		err = tmpl.Execute(w, payload)
+	}
 	if err != nil {
 		http.Error(w, "Template error: "+err.Error(), http.StatusInternalServerError)
 	}
+}
+
+// partialBlockName maps "partials/broker-list.html" to "broker-list".
+func partialBlockName(name string) string {
+	return strings.TrimSuffix(strings.TrimPrefix(name, "partials/"), ".html")
 }
 
 // renderPage renders a full page inside the layout.
@@ -2546,7 +2564,7 @@ func (s *Server) handleAPIJobStatus(w http.ResponseWriter, r *http.Request) {
 
 	if job == nil {
 		w.WriteHeader(http.StatusNotFound)
-		json.NewEncoder(w).Encode(map[string]string{"error": "job not found"})
+		json.NewEncoder(w).Encode(map[string]string{"error": i18n.FromContext(r.Context()).T("web.api.job_not_found")})
 		return
 	}
 
@@ -2562,7 +2580,7 @@ func (s *Server) handleAPIJobCancel(w http.ResponseWriter, r *http.Request) {
 
 	if job == nil {
 		w.WriteHeader(http.StatusNotFound)
-		json.NewEncoder(w).Encode(map[string]string{"error": "job not found"})
+		json.NewEncoder(w).Encode(map[string]string{"error": i18n.FromContext(r.Context()).T("web.api.job_not_found")})
 		return
 	}
 
