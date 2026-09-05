@@ -3,15 +3,15 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h1 class="font-display text-3xl font-bold text-primary">Action Needed</h1>
-            <p class="text-secondary mt-1">Tasks and forms requiring your attention</p>
+            <h1 class="font-display text-3xl font-bold text-primary">{{$.Loc.T "web.tasks.title"}}</h1>
+            <p class="text-secondary mt-1">{{$.Loc.T "web.tasks.subtitle"}}</p>
         </div>
         <div class="flex items-center gap-3">
             <a href="/pipeline" class="btn btn-secondary">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
-                Back to Pipeline
+                {{$.Loc.T "web.common.back_to_pipeline"}}
             </a>
         </div>
     </div>
@@ -26,7 +26,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs text-muted">Total Action Items</p>
+                    <p class="text-xs text-muted">{{$.Loc.T "web.tasks.total"}}</p>
                     <p class="font-display text-2xl font-bold text-primary">{{.TotalActionItems}}</p>
                 </div>
             </div>
@@ -40,7 +40,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs text-muted">Forms to Fill</p>
+                    <p class="text-xs text-muted">{{$.Loc.T "web.tasks.forms_to_fill"}}</p>
                     <p class="font-display text-2xl font-bold text-blue-600">{{.FormsNeedingAction}}</p>
                 </div>
             </div>
@@ -55,7 +55,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs text-muted">Needs Review</p>
+                    <p class="text-xs text-muted">{{$.Loc.T "web.common.needs_review"}}</p>
                     <p class="font-display text-2xl font-bold text-orange-600">{{.NeedsReview}}</p>
                 </div>
             </div>
@@ -69,7 +69,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs text-muted">Completed</p>
+                    <p class="text-xs text-muted">{{$.Loc.T "web.common.completed"}}</p>
                     <p class="font-display text-2xl font-bold text-green-600">{{add .CompletedTasks .FilledForms}}</p>
                 </div>
             </div>
@@ -79,16 +79,16 @@
     <!-- Filter Buttons -->
     <div class="card p-4">
         <div class="flex flex-wrap items-center gap-3">
-            <span class="text-sm text-muted">Filter:</span>
+            <span class="text-sm text-muted">{{$.Loc.T "web.common.filter"}}</span>
             <button class="filter-btn active" data-filter="all" onclick="filterItems('all')">
-                All
+                {{$.Loc.T "web.common.all"}}
                 <span class="ml-1 text-xs px-1.5 py-0.5 rounded-full" style="background: var(--bg-elevated);">{{.TotalActionItems}}</span>
             </button>
             <button class="filter-btn" data-filter="form" onclick="filterItems('form')">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
-                Forms
+                {{$.Loc.T "web.tasks.forms"}}
                 <span class="ml-1 text-xs px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-800">{{.PendingForms}}</span>
             </button>
             <button class="filter-btn" data-filter="captcha" onclick="filterItems('captcha')">
@@ -102,21 +102,21 @@
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                 </svg>
-                Confirmation
+                {{$.Loc.T "web.tasks.confirmation"}}
             </button>
             <button class="filter-btn" data-filter="review" onclick="filterItems('review')">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                 </svg>
-                Needs Review
+                {{$.Loc.T "web.common.needs_review"}}
                 <span class="ml-1 text-xs px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-800">{{.NeedsReview}}</span>
             </button>
             <button class="filter-btn" data-filter="completed" onclick="filterItems('completed')">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
-                Completed
+                {{$.Loc.T "web.common.completed"}}
                 <span class="ml-1 text-xs px-1.5 py-0.5 rounded-full bg-green-100 text-green-800">{{add .CompletedTasks .FilledForms}}</span>
             </button>
         </div>
@@ -147,7 +147,7 @@
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-2">
                             <h3 class="text-sm font-semibold text-primary">{{.BrokerName}}</h3>
-                            <span class="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">Form</span>
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">{{$.Loc.T "web.tasks.form_badge"}}</span>
                         </div>
                         {{if .EmailSubject}}
                         <p class="text-xs text-muted mt-1 truncate">{{.EmailSubject}}</p>
@@ -155,7 +155,7 @@
                         <p class="text-xs text-blue-600 mt-1 truncate">
                             <a href="{{.FormURL}}" target="_blank" class="hover:underline">{{.FormURL}}</a>
                         </p>
-                        <p class="text-xs text-muted mt-1">Detected {{.DetectedAt.Format "Jan 2, 2006 3:04 PM"}}</p>
+                        <p class="text-xs text-muted mt-1">{{$.Loc.T "web.common.detected"}} {{formatTime $.Loc .DetectedAt}}</p>
                     </div>
 
                     <!-- Actions -->
@@ -164,23 +164,23 @@
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                             </svg>
-                            Open Form
+                            {{$.Loc.T "web.common.open_form"}}
                         </a>
                         <button class="btn btn-primary text-xs px-3 py-1.5"
                             hx-post="/forms/{{.BrokerID}}/complete"
                             hx-target="closest .action-item"
                             hx-swap="outerHTML"
-                            hx-confirm="Mark this form as complete?">
+                            hx-confirm="{{$.Loc.T "web.common.confirm_form_done"}}">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                             </svg>
-                            Done
+                            {{$.Loc.T "web.common.done"}}
                         </button>
                         <button class="btn btn-ghost text-xs px-2 py-1.5 text-gray-500 hover:text-gray-700"
                             hx-post="/forms/{{.BrokerID}}/skip"
                             hx-target="closest .action-item"
                             hx-swap="outerHTML"
-                            hx-confirm="Skip this item?">
+                            hx-confirm="{{$.Loc.T "web.common.confirm_skip"}}">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
                             </svg>
@@ -240,7 +240,7 @@
                                 {{else if eq .TaskType "review"}}bg-orange-100 text-orange-800
                                 {{else if eq .TaskType "confirmation"}}bg-indigo-100 text-indigo-800
                                 {{else}}bg-gray-100 text-gray-800{{end}}">
-                                {{if eq .TaskType "confirmation"}}Confirmation{{else if eq .TaskType "manual_form"}}Manual Form{{else if eq .TaskType "review"}}Review{{else}}{{.TaskType}}{{end}}
+                                {{label $.Loc "task_type" .TaskType}}
                             </span>
                         </div>
                         {{if .FormURL}}
@@ -251,7 +251,7 @@
                         {{if .Notes}}
                         <p class="text-sm text-secondary mt-2">{{.Notes}}</p>
                         {{end}}
-                        <p class="text-xs text-muted mt-2">Created {{.CreatedAt.Format "Jan 2, 2006 3:04 PM"}}</p>
+                        <p class="text-xs text-muted mt-2">{{$.Loc.T "web.common.created"}} {{formatTime $.Loc .CreatedAt}}</p>
                     </div>
 
                     <!-- Actions -->
@@ -261,14 +261,14 @@
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                             </svg>
-                            Open Helper
+                            {{$.Loc.T "web.tasks.open_helper"}}
                         </a>
                         {{else if .FormURL}}
                         <a href="{{.FormURL}}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary text-xs px-3 py-1.5">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                             </svg>
-                            Open
+                            {{$.Loc.T "web.common.open"}}
                         </a>
                         {{end}}
                         <button
@@ -276,11 +276,11 @@
                             hx-post="/tasks/{{.ID}}/complete"
                             hx-target="closest .action-item"
                             hx-swap="outerHTML"
-                            hx-confirm="Mark this task as complete?">
+                            hx-confirm="{{$.Loc.T "web.common.confirm_task_done"}}">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                             </svg>
-                            Done
+                            {{$.Loc.T "web.common.done"}}
                         </button>
                     </div>
                 </div>
@@ -307,11 +307,11 @@
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-2">
                             <h3 class="text-sm font-semibold text-primary">{{.BrokerName}}</h3>
-                            <span class="text-xs px-2 py-0.5 rounded-full bg-orange-100 text-orange-800">Needs Review</span>
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-orange-100 text-orange-800">{{$.Loc.T "web.common.needs_review"}}</span>
                         </div>
                         <p class="text-xs text-muted mt-1 truncate">{{.EmailSubject}}</p>
-                        <p class="text-xs text-secondary mt-1">Response type: {{.ResponseType}}</p>
-                        <p class="text-xs text-muted mt-1">Received {{.ReceivedAt.Format "Jan 2, 2006 3:04 PM"}}</p>
+                        <p class="text-xs text-secondary mt-1">{{$.Loc.T "web.tasks.response_type"}} {{label $.Loc "response" .ResponseType}}</p>
+                        <p class="text-xs text-muted mt-1">{{$.Loc.T "web.common.received"}} {{formatTime $.Loc .ReceivedAt}}</p>
                     </div>
 
                     <!-- Actions -->
@@ -321,18 +321,18 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                             </svg>
-                            Review
+                            {{$.Loc.T "web.tasks.review"}}
                         </a>
                         <button
                             class="btn btn-primary text-xs px-3 py-1.5"
                             hx-post="/api/pipeline/responses/{{.ID}}/reviewed"
                             hx-target="closest .action-item"
                             hx-swap="outerHTML"
-                            hx-confirm="Mark this as reviewed?">
+                            hx-confirm="{{$.Loc.T "web.common.confirm_reviewed"}}">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                             </svg>
-                            Done
+                            {{$.Loc.T "web.common.done"}}
                         </button>
                     </div>
                 </div>
@@ -354,15 +354,15 @@
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-2">
                             <h3 class="text-sm font-semibold text-primary">{{.BrokerName}}</h3>
-                            <span class="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-800">Completed</span>
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-800">{{$.Loc.T "web.common.completed"}}</span>
                         </div>
-                        <p class="text-xs text-muted mt-1">Task completed</p>
+                        <p class="text-xs text-muted mt-1">{{$.Loc.T "web.tasks.task_completed"}}</p>
                     </div>
                     <span class="text-green-600 text-sm font-medium flex items-center gap-1">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                         </svg>
-                        Done
+                        {{$.Loc.T "web.common.done"}}
                     </span>
                 </div>
             </div>
@@ -384,15 +384,15 @@
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-2">
                             <h3 class="text-sm font-semibold text-primary">{{.BrokerName}}</h3>
-                            <span class="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-800">Completed</span>
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-800">{{$.Loc.T "web.common.completed"}}</span>
                         </div>
-                        <p class="text-xs text-muted mt-1">Form submitted successfully</p>
+                        <p class="text-xs text-muted mt-1">{{$.Loc.T "web.tasks.form_submitted"}}</p>
                     </div>
                     <span class="text-green-600 text-sm font-medium flex items-center gap-1">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                         </svg>
-                        Done
+                        {{$.Loc.T "web.common.done"}}
                     </span>
                 </div>
             </div>
@@ -407,9 +407,9 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                 </div>
-                <h3 class="text-lg font-semibold text-primary mb-2">All caught up!</h3>
-                <p class="text-secondary">No pending action items at the moment.</p>
-                <a href="/pipeline" class="btn btn-secondary mt-4">View Pipeline</a>
+                <h3 class="text-lg font-semibold text-primary mb-2">{{$.Loc.T "web.tasks.all_done"}}</h3>
+                <p class="text-secondary">{{$.Loc.T "web.tasks.all_done_hint"}}</p>
+                <a href="/pipeline" class="btn btn-secondary mt-4">{{$.Loc.T "web.common.view_pipeline"}}</a>
             </div>
             {{end}}
         </div>
@@ -417,7 +417,7 @@
 
     <!-- Instructions Card -->
     <div class="card p-6">
-        <h3 class="font-display text-lg font-semibold text-primary mb-4">How to Complete Tasks</h3>
+        <h3 class="font-display text-lg font-semibold text-primary mb-4">{{$.Loc.T "web.tasks.how_title"}}</h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="p-4 rounded-lg" style="background: var(--bg-elevated);">
                 <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center mb-3">
@@ -425,8 +425,8 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                     </svg>
                 </div>
-                <h4 class="text-sm font-semibold text-primary mb-1">Opt-Out Forms</h4>
-                <p class="text-xs text-secondary">Some brokers require filling out an online form. Click "Open Form", enter your details, and submit.</p>
+                <h4 class="text-sm font-semibold text-primary mb-1">{{$.Loc.T "web.tasks.how_forms"}}</h4>
+                <p class="text-xs text-secondary">{{$.Loc.T "web.tasks.how_forms_text"}}</p>
             </div>
             <div class="p-4 rounded-lg" style="background: var(--bg-elevated);">
                 <div class="w-8 h-8 rounded-lg bg-yellow-100 text-yellow-600 flex items-center justify-center mb-3">
@@ -434,8 +434,8 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                     </svg>
                 </div>
-                <h4 class="text-sm font-semibold text-primary mb-1">CAPTCHA Forms</h4>
-                <p class="text-xs text-secondary">Click "Solve CAPTCHA" for a helper page with copy buttons for your info. Complete the CAPTCHA, then paste your details.</p>
+                <h4 class="text-sm font-semibold text-primary mb-1">{{$.Loc.T "web.tasks.how_captcha"}}</h4>
+                <p class="text-xs text-secondary">{{$.Loc.T "web.tasks.how_captcha_text"}}</p>
             </div>
             <div class="p-4 rounded-lg" style="background: var(--bg-elevated);">
                 <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center mb-3">
@@ -443,8 +443,8 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                     </svg>
                 </div>
-                <h4 class="text-sm font-semibold text-primary mb-1">Email Confirmations</h4>
-                <p class="text-xs text-secondary">Check your email for confirmation links from brokers. Click the link to verify your removal request.</p>
+                <h4 class="text-sm font-semibold text-primary mb-1">{{$.Loc.T "web.tasks.how_confirm"}}</h4>
+                <p class="text-xs text-secondary">{{$.Loc.T "web.tasks.how_confirm_text"}}</p>
             </div>
         </div>
     </div>

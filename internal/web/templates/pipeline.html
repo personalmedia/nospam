@@ -11,8 +11,8 @@
                 </div>
             </div>
             <div>
-                <h1 class="font-display text-3xl font-bold text-primary">Removal Pipeline</h1>
-                <p class="text-secondary mt-1">Track broker responses and automate follow-ups</p>
+                <h1 class="font-display text-3xl font-bold text-primary">{{$.Loc.T "web.pipeline.title"}}</h1>
+                <p class="text-secondary mt-1">{{$.Loc.T "web.pipeline.subtitle"}}</p>
             </div>
         </div>
         <div class="flex items-center gap-3">
@@ -30,10 +30,10 @@
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
-                    Scan Inbox
+                    {{$.Loc.T "web.pipeline.scan"}}
                 </button>
                 <div class="absolute right-0 mt-2 w-72 p-3 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10" style="background: var(--bg-elevated); border: 1px solid var(--border);">
-                    <p class="text-xs text-secondary">Fetches new emails from data brokers and extracts opt-out form links. Processed emails are automatically moved to an "NOSPAM.PM" folder in your inbox.</p>
+                    <p class="text-xs text-secondary">{{$.Loc.T "web.pipeline.scan_help"}}</p>
                 </div>
             </div>
             <div class="relative group">
@@ -49,10 +49,10 @@
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
-                    Reclassify
+                    {{$.Loc.T "web.pipeline.reclassify"}}
                 </button>
                 <div class="absolute right-0 mt-2 w-64 p-3 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10" style="background: var(--bg-elevated); border: 1px solid var(--border);">
-                    <p class="text-xs text-secondary">Re-analyzes previously scanned emails to extract form URLs that may have been missed. Use if forms aren't showing up.</p>
+                    <p class="text-xs text-secondary">{{$.Loc.T "web.pipeline.reclassify_help"}}</p>
                 </div>
             </div>
             {{else}}
@@ -61,7 +61,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
-                Configure Inbox
+                {{$.Loc.T "web.pipeline.configure_inbox"}}
             </a>
             {{end}}
         </div>
@@ -77,29 +77,29 @@
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            How to track broker responses
+            {{$.Loc.T "web.pipeline.how_title"}}
         </summary>
         <div class="px-4 pb-4 border-t" style="border-color: var(--border);">
             <ol class="mt-3 space-y-2 text-sm text-secondary">
                 <li class="flex items-start gap-2">
                     <span class="flex-shrink-0 w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-xs flex items-center justify-center font-medium">1</span>
-                    <span><strong>Send removal requests</strong> from the <a href="/brokers" class="text-accent hover:underline">Brokers</a> page</span>
+                    <span><strong>{{$.Loc.T "web.pipeline.how1_strong"}}</strong> {{$.Loc.T "web.pipeline.how1_before"}} <a href="/brokers" class="text-accent hover:underline">{{$.Loc.T "web.nav.brokers"}}</a> {{$.Loc.T "web.pipeline.how1_after"}}</span>
                 </li>
                 <li class="flex items-start gap-2">
                     <span class="flex-shrink-0 w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-xs flex items-center justify-center font-medium">2</span>
-                    <span><strong>Wait for responses</strong> (usually 1-7 days)</span>
+                    <span><strong>{{$.Loc.T "web.pipeline.how2_strong"}}</strong> {{$.Loc.T "web.pipeline.how2_text"}}</span>
                 </li>
                 <li class="flex items-start gap-2">
                     <span class="flex-shrink-0 w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-xs flex items-center justify-center font-medium">3</span>
-                    <span><strong>Click "Scan Inbox"</strong> to fetch broker emails and extract opt-out form links (emails are moved to an "NOSPAM.PM" folder)</span>
+                    <span><strong>{{$.Loc.T "web.pipeline.how3_strong"}}</strong> {{$.Loc.T "web.pipeline.how3_text"}}</span>
                 </li>
                 <li class="flex items-start gap-2">
                     <span class="flex-shrink-0 w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-xs flex items-center justify-center font-medium">4</span>
-                    <span><strong>Check "Action Required"</strong> below for forms that need manual completion</span>
+                    <span><strong>{{$.Loc.T "web.pipeline.how4_strong"}}</strong> {{$.Loc.T "web.pipeline.how4_text"}}</span>
                 </li>
             </ol>
             <p class="mt-3 text-xs text-muted">
-                <strong>Tip:</strong> If form links aren't appearing, click "Reclassify" to re-analyze emails with the improved extractor.
+                <strong>{{$.Loc.T "web.setup.complete.tip_label"}}</strong> {{$.Loc.T "web.pipeline.tip"}}
             </p>
         </div>
     </details>
@@ -115,9 +115,9 @@
                 </svg>
             </div>
             <div>
-                <h3 class="font-semibold text-primary mb-1">Inbox Monitoring Not Configured</h3>
-                <p class="text-secondary text-sm mb-3">To automatically track broker responses, configure inbox monitoring in your settings.</p>
-                <p class="text-muted text-xs">Add the following to your config.yaml:</p>
+                <h3 class="font-semibold text-primary mb-1">{{$.Loc.T "web.pipeline.not_configured"}}</h3>
+                <p class="text-secondary text-sm mb-3">{{$.Loc.T "web.pipeline.not_configured_text"}}</p>
+                <p class="text-muted text-xs">{{$.Loc.T "web.pipeline.add_config"}}</p>
                 <pre class="mt-2 p-3 rounded text-xs overflow-x-auto" style="background: var(--bg-elevated);">inbox:
   enabled: true
   provider: gmail
@@ -139,7 +139,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs text-muted">Email Sent</p>
+                    <p class="text-xs text-muted">{{$.Loc.T "web.pipeline.email_sent"}}</p>
                     <p class="font-display text-xl font-bold text-primary">{{.PipelineStats.EmailSent}}</p>
                 </div>
             </div>
@@ -154,7 +154,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs text-muted">Form Required</p>
+                    <p class="text-xs text-muted">{{$.Loc.T "web.pipeline.form_required"}}</p>
                     <p class="font-display text-xl font-bold text-warning">{{.PipelineStats.FormRequired}}</p>
                 </div>
             </div>
@@ -169,7 +169,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs text-muted">Awaiting Confirm</p>
+                    <p class="text-xs text-muted">{{$.Loc.T "web.pipeline.awaiting_confirm"}}</p>
                     <p class="font-display text-xl font-bold text-indigo-500">{{.PipelineStats.AwaitingConfirmation}}</p>
                 </div>
             </div>
@@ -184,7 +184,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs text-muted">Confirmed</p>
+                    <p class="text-xs text-muted">{{$.Loc.T "web.pipeline.confirmed"}}</p>
                     <p class="font-display text-xl font-bold text-success">{{.PipelineStats.Confirmed}}</p>
                 </div>
             </div>
@@ -199,7 +199,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs text-muted">Pending Tasks</p>
+                    <p class="text-xs text-muted">{{$.Loc.T "web.pipeline.pending_tasks"}}</p>
                     <p class="font-display text-xl font-bold text-error">{{.PipelineStats.PendingTasks}}</p>
                 </div>
             </div>
@@ -214,7 +214,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs text-muted">Needs Review</p>
+                    <p class="text-xs text-muted">{{$.Loc.T "web.common.needs_review"}}</p>
                     <p class="font-display text-xl font-bold text-orange-500">{{.PipelineStats.NeedsReview}}</p>
                 </div>
             </div>
@@ -226,8 +226,8 @@
         <!-- Pending Tasks Card -->
         <div class="card p-6">
             <div class="flex items-center justify-between mb-6">
-                <h2 class="font-display text-lg font-semibold text-primary">Action Required</h2>
-                <a href="/tasks" class="text-sm text-accent hover:underline">View all</a>
+                <h2 class="font-display text-lg font-semibold text-primary">{{$.Loc.T "web.pipeline.action_required"}}</h2>
+                <a href="/tasks" class="text-sm text-accent hover:underline">{{$.Loc.T "web.common.view_all"}}</a>
             </div>
 
             {{if .PendingTasks}}
@@ -256,10 +256,10 @@
                     {{end}}
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-medium text-primary truncate">{{.BrokerName}}</p>
-                        <p class="text-xs text-muted">{{.TaskType}} - {{formatDate $.Loc .CreatedAt}}</p>
+                        <p class="text-xs text-muted">{{label $.Loc "task_type" .TaskType}} - {{formatDate $.Loc .CreatedAt}}</p>
                     </div>
                     <a href="/tasks/{{.ID}}" class="btn btn-sm btn-secondary">
-                        Solve
+                        {{$.Loc.T "web.pipeline.solve"}}
                     </a>
                 </div>
                 {{end}}
@@ -271,8 +271,8 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                 </div>
-                <p class="text-secondary mb-1">No pending tasks</p>
-                <p class="text-sm text-muted">All clear! No manual intervention needed.</p>
+                <p class="text-secondary mb-1">{{$.Loc.T "web.pipeline.no_tasks"}}</p>
+                <p class="text-sm text-muted">{{$.Loc.T "web.pipeline.no_tasks_hint"}}</p>
             </div>
             {{end}}
         </div>
@@ -280,17 +280,17 @@
         <!-- Recent Responses Card -->
         <div class="card p-6">
             <div class="flex items-center justify-between mb-6">
-                <h2 class="font-display text-lg font-semibold text-primary">Recent Responses</h2>
+                <h2 class="font-display text-lg font-semibold text-primary">{{$.Loc.T "web.pipeline.recent"}}</h2>
                 <div class="flex gap-2">
                     <select id="response-filter" class="text-sm rounded-md border-0 py-1 px-2" style="background: var(--bg-elevated); color: var(--text-secondary);"
                         hx-get="/api/pipeline/responses" hx-target="#response-list" hx-trigger="change"
                         hx-include="[name='needs_review']">
-                        <option value="">All types</option>
-                        <option value="form_required">Form Required</option>
-                        <option value="confirmation_required">Confirmation Required</option>
-                        <option value="success">Success</option>
-                        <option value="rejected">Rejected</option>
-                        <option value="unknown">Unknown</option>
+                        <option value="">{{$.Loc.T "web.pipeline.all_types"}}</option>
+                        <option value="form_required">{{label $.Loc "response" "form_required"}}</option>
+                        <option value="confirmation_required">{{label $.Loc "response" "confirmation_required"}}</option>
+                        <option value="success">{{label $.Loc "response" "success"}}</option>
+                        <option value="rejected">{{label $.Loc "response" "rejected"}}</option>
+                        <option value="unknown">{{label $.Loc "response" "unknown"}}</option>
                     </select>
                 </div>
             </div>
@@ -303,7 +303,7 @@
 
     <!-- Pipeline Flow Visualization -->
     <div class="mt-8 card p-6">
-        <h2 class="font-display text-lg font-semibold text-primary mb-6">Pipeline Flow</h2>
+        <h2 class="font-display text-lg font-semibold text-primary mb-6">{{$.Loc.T "web.pipeline.flow"}}</h2>
         <div class="overflow-x-auto">
             <div class="flex items-center justify-between min-w-[800px] gap-2">
                 <!-- Email Sent -->
@@ -313,7 +313,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                         </svg>
                     </div>
-                    <p class="text-xs text-muted">Email Sent</p>
+                    <p class="text-xs text-muted">{{$.Loc.T "web.pipeline.email_sent"}}</p>
                     <p class="font-bold text-primary">{{.PipelineStats.EmailSent}}</p>
                 </div>
                 <div class="text-muted">→</div>
@@ -325,7 +325,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
-                    <p class="text-xs text-muted">Awaiting</p>
+                    <p class="text-xs text-muted">{{$.Loc.T "web.pipeline.awaiting"}}</p>
                     <p class="font-bold text-primary">{{.PipelineStats.AwaitingResponse}}</p>
                 </div>
                 <div class="text-muted">→</div>
@@ -337,7 +337,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
                     </div>
-                    <p class="text-xs text-muted">Form Required</p>
+                    <p class="text-xs text-muted">{{$.Loc.T "web.pipeline.form_required"}}</p>
                     <p class="font-bold text-warning">{{.PipelineStats.FormRequired}}</p>
                 </div>
                 <div class="text-muted">→</div>
@@ -349,7 +349,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
                         </svg>
                     </div>
-                    <p class="text-xs text-muted">Confirm Link</p>
+                    <p class="text-xs text-muted">{{$.Loc.T "web.pipeline.confirm_link"}}</p>
                     <p class="font-bold text-indigo-500">{{.PipelineStats.AwaitingConfirmation}}</p>
                 </div>
                 <div class="text-muted">→</div>
@@ -361,7 +361,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
-                    <p class="text-xs text-muted">Confirmed</p>
+                    <p class="text-xs text-muted">{{$.Loc.T "web.pipeline.confirmed"}}</p>
                     <p class="font-bold text-success">{{.PipelineStats.Confirmed}}</p>
                 </div>
             </div>
@@ -412,7 +412,7 @@ function filterResponses(type) {
                     {{else if eq .ResponseType "confirmation_required"}}bg-indigo-100 text-indigo-800
                     {{else if eq .ResponseType "rejected"}}bg-red-100 text-red-800
                     {{else}}bg-orange-100 text-orange-800{{end}}">
-                    {{.ResponseType}}
+                    {{label $.Loc "response" .ResponseType}}
                 </span>
             </div>
         </div>
@@ -424,7 +424,7 @@ function filterResponses(type) {
                 <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                 </svg>
-                Open Form
+                {{$.Loc.T "web.common.open_form"}}
             </a>
             {{end}}
             {{if .ConfirmURL}}
@@ -433,7 +433,7 @@ function filterResponses(type) {
                 <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101"/>
                 </svg>
-                Confirm Link
+                {{$.Loc.T "web.pipeline.confirm_link"}}
             </a>
             {{end}}
         </div>
@@ -443,7 +443,7 @@ function filterResponses(type) {
             <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
             </svg>
-            Confidence: {{.Confidence}}% - Manual review recommended
+            {{$.Loc.T "web.pipeline.confidence" (dict "Percent" .Confidence)}}
         </div>
         {{end}}
     </div>
@@ -456,8 +456,8 @@ function filterResponses(type) {
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
         </svg>
     </div>
-    <p class="text-secondary mb-1">No responses yet</p>
-    <p class="text-sm text-muted">Run <code class="px-1 py-0.5 rounded" style="background: var(--bg-elevated);">nospam monitor</code> to check for broker responses</p>
+    <p class="text-secondary mb-1">{{$.Loc.T "web.pipeline.no_responses"}}</p>
+    <p class="text-sm text-muted">{{$.Loc.T "web.pipeline.run_before"}} <code class="px-1 py-0.5 rounded" style="background: var(--bg-elevated);">nospam monitor</code> {{$.Loc.T "web.pipeline.run_after"}}</p>
 </div>
 {{end}}
 {{end}}

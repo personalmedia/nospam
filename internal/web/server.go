@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"html/template"
+	"io"
 	"io/fs"
 	"log"
 	"net/http"
@@ -1726,13 +1727,13 @@ func (s *Server) handleFormComplete(w http.ResponseWriter, r *http.Request) {
 	brokerID := chi.URLParam(r, "brokerID")
 
 	if s.historyStore == nil {
-		http.Error(w, "Database not available", http.StatusInternalServerError)
+		http.Error(w, i18n.FromContext(r.Context()).T("web.err.db_unavailable"), http.StatusInternalServerError)
 		return
 	}
 
 	// Update pipeline status to confirmed
 	if err := s.historyStore.UpdatePipelineStatus(brokerID, history.PipelineConfirmed); err != nil {
-		http.Error(w, "Failed to update status", http.StatusInternalServerError)
+		http.Error(w, i18n.FromContext(r.Context()).T("web.err.update_failed"), http.StatusInternalServerError)
 		return
 	}
 
@@ -1750,13 +1751,13 @@ func (s *Server) handleFormSkip(w http.ResponseWriter, r *http.Request) {
 	brokerID := chi.URLParam(r, "brokerID")
 
 	if s.historyStore == nil {
-		http.Error(w, "Database not available", http.StatusInternalServerError)
+		http.Error(w, i18n.FromContext(r.Context()).T("web.err.db_unavailable"), http.StatusInternalServerError)
 		return
 	}
 
 	// Update pipeline status to rejected (skipped)
 	if err := s.historyStore.UpdatePipelineStatus(brokerID, history.PipelineRejected); err != nil {
-		http.Error(w, "Failed to update status", http.StatusInternalServerError)
+		http.Error(w, i18n.FromContext(r.Context()).T("web.err.update_failed"), http.StatusInternalServerError)
 		return
 	}
 
@@ -1846,13 +1847,13 @@ func (s *Server) handleTaskDetail(w http.ResponseWriter, r *http.Request) {
 	fmt.Sscanf(taskIDStr, "%d", &taskID)
 
 	if s.historyStore == nil {
-		http.Error(w, "Database not available", http.StatusInternalServerError)
+		http.Error(w, i18n.FromContext(r.Context()).T("web.err.db_unavailable"), http.StatusInternalServerError)
 		return
 	}
 
 	task, err := s.historyStore.GetPendingTaskByID(taskID)
 	if err != nil || task == nil {
-		http.Error(w, "Task not found", http.StatusNotFound)
+		http.Error(w, i18n.FromContext(r.Context()).T("web.err.task_not_found"), http.StatusNotFound)
 		return
 	}
 
@@ -1876,13 +1877,13 @@ func (s *Server) handleTaskComplete(w http.ResponseWriter, r *http.Request) {
 
 	if s.historyStore == nil {
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(`<span class="text-red-600">Database not available</span>`))
+		fmt.Fprintf(w, `<span class="text-red-600">%s</span>`, template.HTMLEscapeString(i18n.FromContext(r.Context()).T("web.err.db_unavailable")))
 		return
 	}
 
 	if err := s.historyStore.CompletePendingTask(taskID, status); err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(fmt.Sprintf(`<span class="text-red-600">Error: %s</span>`, template.HTMLEscapeString(err.Error()))))
+		fmt.Fprintf(w, `<span class="text-red-600">%s %s</span>`, template.HTMLEscapeString(i18n.FromContext(r.Context()).T("web.send.error")), template.HTMLEscapeString(err.Error()))
 		return
 	}
 
@@ -1897,13 +1898,13 @@ func (s *Server) handleTaskSkip(w http.ResponseWriter, r *http.Request) {
 
 	if s.historyStore == nil {
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(`<span class="text-red-600">Database not available</span>`))
+		fmt.Fprintf(w, `<span class="text-red-600">%s</span>`, template.HTMLEscapeString(i18n.FromContext(r.Context()).T("web.err.db_unavailable")))
 		return
 	}
 
 	if err := s.historyStore.CompletePendingTask(taskID, "skipped"); err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(fmt.Sprintf(`<span class="text-red-600">Error: %s</span>`, template.HTMLEscapeString(err.Error()))))
+		fmt.Fprintf(w, `<span class="text-red-600">%s %s</span>`, template.HTMLEscapeString(i18n.FromContext(r.Context()).T("web.send.error")), template.HTMLEscapeString(err.Error()))
 		return
 	}
 
@@ -1917,13 +1918,13 @@ func (s *Server) handleTaskHelper(w http.ResponseWriter, r *http.Request) {
 	fmt.Sscanf(taskIDStr, "%d", &taskID)
 
 	if s.historyStore == nil {
-		http.Error(w, "Database not available", http.StatusInternalServerError)
+		http.Error(w, i18n.FromContext(r.Context()).T("web.err.db_unavailable"), http.StatusInternalServerError)
 		return
 	}
 
 	task, err := s.historyStore.GetPendingTaskByID(taskID)
 	if err != nil || task == nil {
-		http.Error(w, "Task not found", http.StatusNotFound)
+		http.Error(w, i18n.FromContext(r.Context()).T("web.err.task_not_found"), http.StatusNotFound)
 		return
 	}
 
@@ -2033,14 +2034,10 @@ func (s *Server) handleAPITasks(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleAPIInboxScan(w http.ResponseWriter, r *http.Request) {
+	loc := i18n.FromContext(r.Context())
 	// Check if inbox is configured
 	if s.config == nil || !s.config.Inbox.Enabled {
-		w.Write([]byte(`
-			<div class="bg-yellow-100 border border-yellow-400 text-yellow-800 px-4 py-3 rounded">
-				<strong>Inbox monitoring not configured.</strong>
-				<p class="mt-1 text-sm">Go to <a href="/settings" class="underline">Settings</a> to configure IMAP access.</p>
-			</div>
-		`))
+		io.WriteString(w, notice("warning", loc.T("web.scan.not_configured"), "", settingsLink(loc)))
 		return
 	}
 
@@ -2052,11 +2049,7 @@ func (s *Server) handleAPIInboxScan(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 
 	if err := monitor.Connect(ctx); err != nil {
-		w.Write([]byte(fmt.Sprintf(`
-			<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-				<strong>Failed to connect to inbox:</strong> %s
-			</div>
-		`, template.HTMLEscapeString(err.Error()))))
+		io.WriteString(w, notice("error", loc.T("web.scan.connect_failed"), err.Error()))
 		return
 	}
 	defer monitor.Disconnect()
@@ -2064,11 +2057,7 @@ func (s *Server) handleAPIInboxScan(w http.ResponseWriter, r *http.Request) {
 	// Fetch emails from last 7 days - check both INBOX and archive folder
 	emails, err := monitor.FetchBrokerEmails(ctx, 7)
 	if err != nil {
-		w.Write([]byte(fmt.Sprintf(`
-			<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-				<strong>Failed to fetch emails:</strong> %s
-			</div>
-		`, template.HTMLEscapeString(err.Error()))))
+		io.WriteString(w, notice("error", loc.T("web.scan.fetch_failed"), err.Error()))
 		return
 	}
 
@@ -2083,12 +2072,7 @@ func (s *Server) handleAPIInboxScan(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if len(emails) == 0 {
-		w.Write([]byte(`
-			<div class="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded">
-				<strong>No new broker emails found.</strong>
-				<p class="mt-1 text-sm">No emails from known data brokers in the last 7 days.</p>
-			</div>
-		`))
+		io.WriteString(w, notice("info", loc.T("web.scan.none"), "", para(loc.N("web.scan.none_days", 7))))
 		return
 	}
 
@@ -2151,34 +2135,23 @@ func (s *Server) handleAPIInboxScan(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Return summary HTML
-	w.Write([]byte(fmt.Sprintf(`
-		<div class="bg-green-100 border border-green-400 text-green-800 px-4 py-3 rounded">
-			<strong>Scan complete!</strong> Found %d broker emails.
-			<div class="mt-2 text-sm grid grid-cols-2 gap-2">
-				<div>Success: <span class="font-semibold">%d</span></div>
-				<div>Form required: <span class="font-semibold">%d</span></div>
-				<div>Confirm required: <span class="font-semibold">%d</span></div>
-				<div>Rejected: <span class="font-semibold">%d</span></div>
-				<div>Unknown: <span class="font-semibold">%d</span></div>
-			</div>
-			<p class="mt-2 text-sm">
-				<a href="/tasks" class="underline font-medium">View pending tasks</a> |
-				<a href="/pipeline" class="underline" onclick="window.location.reload()">Refresh page</a>
-			</p>
-		</div>
-	`, len(emails), success, formRequired, confirmRequired, rejected, unknown)))
+	io.WriteString(w, notice("success", loc.T("web.scan.done"), loc.N("web.scan.found", len(emails)),
+		countGrid(2,
+			countRow{i18n.Label(loc, "response", "success"), success},
+			countRow{i18n.Label(loc, "response", "form_required"), formRequired},
+			countRow{i18n.Label(loc, "response", "confirmation_required"), confirmRequired},
+			countRow{i18n.Label(loc, "response", "rejected"), rejected},
+			countRow{i18n.Label(loc, "response", "unknown"), unknown},
+		),
+		pipelineLinks(loc, "web.scan.view_tasks")))
 }
 
 // handleAPIInboxRescan rescans all emails and reclassifies them with the improved classifier
 func (s *Server) handleAPIInboxRescan(w http.ResponseWriter, r *http.Request) {
+	loc := i18n.FromContext(r.Context())
 	// Check if inbox is configured
 	if s.config == nil || !s.config.Inbox.Enabled {
-		w.Write([]byte(`
-			<div class="bg-yellow-100 border border-yellow-400 text-yellow-800 px-4 py-3 rounded">
-				<strong>Inbox monitoring not configured.</strong>
-				<p class="mt-1 text-sm">Go to <a href="/settings" class="underline">Settings</a> to configure IMAP access.</p>
-			</div>
-		`))
+		io.WriteString(w, notice("warning", loc.T("web.scan.not_configured"), "", settingsLink(loc)))
 		return
 	}
 
@@ -2186,11 +2159,7 @@ func (s *Server) handleAPIInboxRescan(w http.ResponseWriter, r *http.Request) {
 	clearFirst := r.URL.Query().Get("clear") == "true"
 	if clearFirst && s.historyStore != nil {
 		if err := s.historyStore.ClearBrokerResponses(); err != nil {
-			w.Write([]byte(fmt.Sprintf(`
-				<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-					<strong>Failed to clear responses:</strong> %s
-				</div>
-			`, template.HTMLEscapeString(err.Error()))))
+			io.WriteString(w, notice("error", loc.T("web.scan.clear_failed"), err.Error()))
 			return
 		}
 	}
@@ -2203,11 +2172,7 @@ func (s *Server) handleAPIInboxRescan(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 
 	if err := monitor.Connect(ctx); err != nil {
-		w.Write([]byte(fmt.Sprintf(`
-			<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-				<strong>Failed to connect to inbox:</strong> %s
-			</div>
-		`, template.HTMLEscapeString(err.Error()))))
+		io.WriteString(w, notice("error", loc.T("web.scan.connect_failed"), err.Error()))
 		return
 	}
 	defer monitor.Disconnect()
@@ -2215,11 +2180,7 @@ func (s *Server) handleAPIInboxRescan(w http.ResponseWriter, r *http.Request) {
 	// Fetch emails from last 30 days for full rescan - check both INBOX and archive folder
 	emails, err := monitor.FetchBrokerEmails(ctx, 30)
 	if err != nil {
-		w.Write([]byte(fmt.Sprintf(`
-			<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-				<strong>Failed to fetch emails:</strong> %s
-			</div>
-		`, template.HTMLEscapeString(err.Error()))))
+		io.WriteString(w, notice("error", loc.T("web.scan.fetch_failed"), err.Error()))
 		return
 	}
 
@@ -2234,12 +2195,7 @@ func (s *Server) handleAPIInboxRescan(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if len(emails) == 0 {
-		w.Write([]byte(`
-			<div class="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded">
-				<strong>No broker emails found.</strong>
-				<p class="mt-1 text-sm">No emails from known data brokers in the last 30 days.</p>
-			</div>
-		`))
+		io.WriteString(w, notice("info", loc.T("web.scan.none_at_all"), "", para(loc.N("web.scan.none_days", 30))))
 		return
 	}
 
@@ -2314,57 +2270,39 @@ func (s *Server) handleAPIInboxRescan(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Return summary HTML
-	w.Write([]byte(fmt.Sprintf(`
-		<div class="bg-green-100 border border-green-400 text-green-800 px-4 py-3 rounded">
-			<strong>Rescan complete!</strong> Processed %d broker emails.
-			<div class="mt-2 text-sm grid grid-cols-2 gap-2">
-				<div>Updated: <span class="font-semibold">%d</span></div>
-				<div>New: <span class="font-semibold">%d</span></div>
-			</div>
-			<div class="mt-2 text-sm grid grid-cols-3 gap-2">
-				<div>Success: <span class="font-semibold">%d</span></div>
-				<div>Form required: <span class="font-semibold">%d</span></div>
-				<div>Confirm required: <span class="font-semibold">%d</span></div>
-				<div>Pending: <span class="font-semibold">%d</span></div>
-				<div>Rejected: <span class="font-semibold">%d</span></div>
-				<div>Unknown: <span class="font-semibold">%d</span></div>
-			</div>
-			<p class="mt-2 text-sm">
-				<a href="/tasks" class="underline font-medium">View action items</a> |
-				<a href="/pipeline" class="underline" onclick="window.location.reload()">Refresh page</a>
-			</p>
-		</div>
-	`, len(emails), updated, inserted, success, formRequired, confirmRequired, pending, rejected, unknown)))
+	io.WriteString(w, notice("success", loc.T("web.scan.rescan_done"), loc.N("web.scan.processed_emails", len(emails)),
+		countGrid(2,
+			countRow{loc.T("web.scan.updated"), updated},
+			countRow{loc.T("web.scan.new"), inserted},
+		),
+		countGrid(3,
+			countRow{i18n.Label(loc, "response", "success"), success},
+			countRow{i18n.Label(loc, "response", "form_required"), formRequired},
+			countRow{i18n.Label(loc, "response", "confirmation_required"), confirmRequired},
+			countRow{i18n.Label(loc, "response", "pending"), pending},
+			countRow{i18n.Label(loc, "response", "rejected"), rejected},
+			countRow{i18n.Label(loc, "response", "unknown"), unknown},
+		),
+		pipelineLinks(loc, "web.scan.view_items")))
 }
 
 // handleAPIReclassify reclassifies all existing database records using subject-only patterns
 func (s *Server) handleAPIReclassify(w http.ResponseWriter, r *http.Request) {
+	loc := i18n.FromContext(r.Context())
 	if s.historyStore == nil {
-		w.Write([]byte(`
-			<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-				<strong>Database not available.</strong>
-			</div>
-		`))
+		io.WriteString(w, notice("error", loc.T("web.err.db_unavailable"), ""))
 		return
 	}
 
 	// Get all broker responses
 	responses, err := s.historyStore.GetAllBrokerResponses()
 	if err != nil {
-		w.Write([]byte(fmt.Sprintf(`
-			<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-				<strong>Failed to get responses:</strong> %s
-			</div>
-		`, template.HTMLEscapeString(err.Error()))))
+		io.WriteString(w, notice("error", loc.T("web.scan.responses_failed"), err.Error()))
 		return
 	}
 
 	if len(responses) == 0 {
-		w.Write([]byte(`
-			<div class="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded">
-				<strong>No responses to reclassify.</strong>
-			</div>
-		`))
+		io.WriteString(w, notice("info", loc.T("web.scan.nothing_to_reclassify"), ""))
 		return
 	}
 
@@ -2519,27 +2457,20 @@ func (s *Server) handleAPIReclassify(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Return summary HTML
-	w.Write([]byte(fmt.Sprintf(`
-		<div class="bg-green-100 border border-green-400 text-green-800 px-4 py-3 rounded">
-			<strong>Reclassification complete!</strong> Processed %d records.
-			<div class="mt-2 text-sm grid grid-cols-2 gap-2">
-				<div>Updated: <span class="font-semibold">%d</span></div>
-				<div>Unchanged: <span class="font-semibold">%d</span></div>
-			</div>
-			<div class="mt-2 text-sm grid grid-cols-3 gap-2">
-				<div>Pending: <span class="font-semibold">%d</span></div>
-				<div>Rejected: <span class="font-semibold">%d</span></div>
-				<div>Success: <span class="font-semibold">%d</span></div>
-				<div>Form required: <span class="font-semibold">%d</span></div>
-				<div>Confirm required: <span class="font-semibold">%d</span></div>
-				<div>Unknown: <span class="font-semibold">%d</span></div>
-			</div>
-			<p class="mt-2 text-sm">
-				<a href="/tasks" class="underline font-medium">View action items</a> |
-				<a href="/pipeline" class="underline" onclick="window.location.reload()">Refresh page</a>
-			</p>
-		</div>
-	`, len(responses), updated, unchanged, pending, rejected, success, formRequired, confirmRequired, unknown)))
+	io.WriteString(w, notice("success", loc.T("web.scan.reclassify_done"), loc.N("web.scan.processed_records", len(responses)),
+		countGrid(2,
+			countRow{loc.T("web.scan.updated"), updated},
+			countRow{loc.T("web.scan.unchanged"), unchanged},
+		),
+		countGrid(3,
+			countRow{i18n.Label(loc, "response", "pending"), pending},
+			countRow{i18n.Label(loc, "response", "rejected"), rejected},
+			countRow{i18n.Label(loc, "response", "success"), success},
+			countRow{i18n.Label(loc, "response", "form_required"), formRequired},
+			countRow{i18n.Label(loc, "response", "confirmation_required"), confirmRequired},
+			countRow{i18n.Label(loc, "response", "unknown"), unknown},
+		),
+		pipelineLinks(loc, "web.scan.view_items")))
 }
 
 // handleAPIJobActive returns the currently running job (if any)

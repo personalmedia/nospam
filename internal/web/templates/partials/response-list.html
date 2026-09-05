@@ -24,10 +24,10 @@
                 {{else if eq .ResponseType "confirmation_required"}}bg-indigo-100 text-indigo-800
                 {{else if eq .ResponseType "rejected"}}bg-red-100 text-red-800
                 {{else}}bg-gray-100 text-gray-800{{end}}">
-                {{.ResponseType}}
+                {{label $.Loc "response" .ResponseType}}
             </span>
             {{if .NeedsReview}}
-            <span class="ml-1 text-xs px-2 py-1 rounded-full bg-orange-100 text-orange-800">Review</span>
+            <span class="ml-1 text-xs px-2 py-1 rounded-full bg-orange-100 text-orange-800">{{$.Loc.T "web.tasks.review"}}</span>
             {{end}}
         </div>
     </div>
@@ -35,6 +35,6 @@
 </div>
 {{else}}
 <div class="text-center py-8">
-    <p class="text-secondary">No responses found</p>
+    <p class="text-secondary">{{$.Loc.T "web.pipeline.no_responses_found"}}</p>
 </div>
 {{end}}

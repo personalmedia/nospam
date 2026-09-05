@@ -43,13 +43,13 @@
                     {{else if eq .TaskType "review"}}bg-orange-100 text-orange-800
                     {{else if eq .TaskType "confirmation"}}bg-indigo-100 text-indigo-800
                     {{else}}bg-gray-100 text-gray-800{{end}}">
-                    {{.TaskType}}
+                    {{label $.Loc "task_type" .TaskType}}
                 </span>
             </div>
             {{if .FormURL}}
             <p class="text-xs text-muted mt-1 truncate">{{.FormURL}}</p>
             {{end}}
-            <p class="text-xs text-muted mt-2">Created {{.CreatedAt.Format "Jan 2, 2006 3:04 PM"}}</p>
+            <p class="text-xs text-muted mt-2">{{$.Loc.T "web.common.created"}} {{formatTime $.Loc .CreatedAt}}</p>
         </div>
 
         <!-- Actions -->
@@ -59,22 +59,22 @@
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                 </svg>
-                Open
+                {{$.Loc.T "web.common.open"}}
             </a>
             {{end}}
             <a href="/tasks/{{.ID}}" class="btn btn-secondary text-xs px-3 py-1.5">
-                Details
+                {{$.Loc.T "web.common.details"}}
             </a>
             <button
                 class="btn btn-primary text-xs px-3 py-1.5"
                 hx-post="/tasks/{{.ID}}/complete"
                 hx-target="closest .task-item"
                 hx-swap="outerHTML"
-                hx-confirm="Mark this task as complete?">
+                hx-confirm="{{$.Loc.T "web.common.confirm_task_done"}}">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                 </svg>
-                Done
+                {{$.Loc.T "web.common.done"}}
             </button>
         </div>
     </div>
@@ -87,7 +87,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
         </svg>
     </div>
-    <h3 class="text-lg font-semibold text-primary mb-2">All caught up!</h3>
-    <p class="text-secondary">No pending tasks at the moment.</p>
+    <h3 class="text-lg font-semibold text-primary mb-2">{{$.Loc.T "web.tasks.all_done"}}</h3>
+    <p class="text-secondary">{{$.Loc.T "web.pipeline.no_tasks_hint2"}}</p>
 </div>
 {{end}}

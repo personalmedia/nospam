@@ -3,15 +3,15 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h1 class="font-display text-3xl font-bold text-primary">Opt-Out Forms</h1>
-            <p class="text-secondary mt-1">Track form filling progress from broker emails</p>
+            <h1 class="font-display text-3xl font-bold text-primary">{{$.Loc.T "web.forms.title"}}</h1>
+            <p class="text-secondary mt-1">{{$.Loc.T "web.forms.subtitle"}}</p>
         </div>
         <div class="flex items-center gap-3">
             <a href="/pipeline" class="btn btn-secondary">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
-                Back to Pipeline
+                {{$.Loc.T "web.common.back_to_pipeline"}}
             </a>
         </div>
     </div>
@@ -26,7 +26,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs text-muted">Total Forms</p>
+                    <p class="text-xs text-muted">{{$.Loc.T "web.forms.total"}}</p>
                     <p class="font-display text-xl font-bold text-primary">{{.TotalForms}}</p>
                 </div>
             </div>
@@ -40,7 +40,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs text-muted">Pending</p>
+                    <p class="text-xs text-muted">{{label $.Loc "form_status" "pending"}}</p>
                     <p class="font-display text-xl font-bold text-yellow-600">{{.Stats.Pending}}</p>
                 </div>
             </div>
@@ -68,7 +68,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs text-muted">Filled</p>
+                    <p class="text-xs text-muted">{{label $.Loc "form_status" "filled"}}</p>
                     <p class="font-display text-xl font-bold text-green-600">{{.Stats.Filled}}</p>
                 </div>
             </div>
@@ -82,7 +82,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs text-muted">Skipped</p>
+                    <p class="text-xs text-muted">{{label $.Loc "form_status" "skipped"}}</p>
                     <p class="font-display text-xl font-bold text-gray-600">{{.Stats.Skipped}}</p>
                 </div>
             </div>
@@ -92,13 +92,13 @@
     <!-- Filter Buttons -->
     <div class="card p-4">
         <div class="flex flex-wrap items-center gap-3">
-            <span class="text-sm text-muted">Filter:</span>
-            <button class="form-filter-btn active" data-filter="all" onclick="filterForms('all')">All</button>
-            <button class="form-filter-btn" data-filter="pending" onclick="filterForms('pending')">Pending</button>
-            <button class="form-filter-btn" data-filter="captcha" onclick="filterForms('captcha')">CAPTCHA</button>
-            <button class="form-filter-btn" data-filter="filled" onclick="filterForms('filled')">Filled</button>
-            <button class="form-filter-btn" data-filter="skipped" onclick="filterForms('skipped')">Skipped</button>
-            <button class="form-filter-btn" data-filter="failed" onclick="filterForms('failed')">Failed</button>
+            <span class="text-sm text-muted">{{$.Loc.T "web.common.filter"}}</span>
+            <button class="form-filter-btn active" data-filter="all" onclick="filterForms('all')">{{$.Loc.T "web.common.all"}}</button>
+            <button class="form-filter-btn" data-filter="pending" onclick="filterForms('pending')">{{label $.Loc "form_status" "pending"}}</button>
+            <button class="form-filter-btn" data-filter="captcha" onclick="filterForms('captcha')">{{label $.Loc "form_status" "captcha"}}</button>
+            <button class="form-filter-btn" data-filter="filled" onclick="filterForms('filled')">{{label $.Loc "form_status" "filled"}}</button>
+            <button class="form-filter-btn" data-filter="skipped" onclick="filterForms('skipped')">{{label $.Loc "form_status" "skipped"}}</button>
+            <button class="form-filter-btn" data-filter="failed" onclick="filterForms('failed')">{{label $.Loc "form_status" "failed"}}</button>
         </div>
     </div>
 
@@ -151,14 +151,14 @@
                                 {{else if eq .Status "skipped"}}bg-gray-100 text-gray-800
                                 {{else if eq .Status "failed"}}bg-red-100 text-red-800
                                 {{else}}bg-gray-100 text-gray-800{{end}}">
-                                {{.Status}}
+                                {{label $.Loc "form_status" .Status}}
                             </span>
                         </div>
                         <p class="text-xs text-muted mt-1 truncate">{{.EmailSubject}}</p>
                         <p class="text-xs text-blue-600 mt-1 truncate">
                             <a href="{{.FormURL}}" target="_blank" class="hover:underline">{{.FormURL}}</a>
                         </p>
-                        <p class="text-xs text-muted mt-1">Detected {{.DetectedAt.Format "Jan 2, 2006 3:04 PM"}}</p>
+                        <p class="text-xs text-muted mt-1">{{$.Loc.T "web.common.detected"}} {{formatTime $.Loc .DetectedAt}}</p>
                     </div>
 
                     <!-- Actions -->
@@ -168,29 +168,29 @@
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                             </svg>
-                            Solve
+                            {{$.Loc.T "web.pipeline.solve"}}
                         </a>
                         {{else if eq .Status "pending"}}
                         <a href="{{.FormURL}}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary text-xs px-3 py-1.5">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                             </svg>
-                            Open Form
+                            {{$.Loc.T "web.common.open_form"}}
                         </a>
                         <form action="/forms/{{.BrokerID}}/complete" method="POST" class="inline">
                             <button type="submit" class="btn btn-primary text-xs px-3 py-1.5"
                                 hx-post="/forms/{{.BrokerID}}/complete"
-                                hx-confirm="Mark this form as complete?">
+                                hx-confirm="{{$.Loc.T "web.common.confirm_form_done"}}">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                                 </svg>
-                                Done
+                                {{$.Loc.T "web.common.done"}}
                             </button>
                         </form>
                         <form action="/forms/{{.BrokerID}}/skip" method="POST" class="inline">
                             <button type="submit" class="btn btn-ghost text-xs px-2 py-1.5 text-gray-500 hover:text-gray-700"
                                 hx-post="/forms/{{.BrokerID}}/skip"
-                                hx-confirm="Skip this form?">
+                                hx-confirm="{{$.Loc.T "web.common.confirm_skip"}}">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
                                 </svg>
@@ -201,14 +201,14 @@
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                             </svg>
-                            Done
+                            {{$.Loc.T "web.common.done"}}
                         </span>
                         {{else if eq .Status "skipped"}}
                         <span class="text-gray-500 text-sm font-medium flex items-center gap-1">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
                             </svg>
-                            Skipped
+                            {{$.Loc.T "label.form_status.skipped"}}
                         </span>
                         {{end}}
                     </div>
@@ -222,9 +222,9 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                     </svg>
                 </div>
-                <h3 class="text-lg font-semibold text-primary mb-2">No forms detected yet</h3>
-                <p class="text-secondary mb-4">Scan your inbox to find broker response emails with opt-out forms.</p>
-                <a href="/pipeline" class="btn btn-primary">Go to Pipeline</a>
+                <h3 class="text-lg font-semibold text-primary mb-2">{{$.Loc.T "web.forms.none"}}</h3>
+                <p class="text-secondary mb-4">{{$.Loc.T "web.forms.none_hint"}}</p>
+                <a href="/pipeline" class="btn btn-primary">{{$.Loc.T "web.forms.go_pipeline"}}</a>
             </div>
             {{end}}
         </div>
