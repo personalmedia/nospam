@@ -7,7 +7,7 @@ import (
 
 	"github.com/chromedp/chromedp"
 
-	"github.com/eraser-privacy/eraser/internal/config"
+	"github.com/personalmedia/nospam/internal/config"
 )
 
 // FormFiller handles form field detection and auto-filling
@@ -275,14 +275,15 @@ func (f *FormFiller) fillSelector(ctx context.Context, selector string, value st
 // fillByPattern searches for fields matching patterns
 func (f *FormFiller) fillByPattern(ctx context.Context, mapping FieldMapping) bool {
 	// Build JavaScript to find matching fields
-	patternsJS := "["
+	var patternsJS strings.Builder
+	patternsJS.WriteString("[")
 	for i, p := range mapping.Patterns {
 		if i > 0 {
-			patternsJS += ","
+			patternsJS.WriteString(",")
 		}
-		patternsJS += fmt.Sprintf(`"%s"`, p)
+		patternsJS.WriteString(fmt.Sprintf(`"%s"`, p))
 	}
-	patternsJS += "]"
+	patternsJS.WriteString("]")
 
 	// JavaScript to find field by pattern
 	js := fmt.Sprintf(`(function() {
@@ -311,9 +312,9 @@ func (f *FormFiller) fillByPattern(ctx context.Context, mapping FieldMapping) bo
 			}
 		}
 		return {found: false};
-	})()`, patternsJS)
+	})()`, patternsJS.String())
 
-	var result map[string]interface{}
+	var result map[string]any
 	err := chromedp.Run(ctx, chromedp.Evaluate(js, &result))
 	if err != nil {
 		return false

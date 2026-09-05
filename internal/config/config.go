@@ -43,7 +43,7 @@ type InboxConfig struct {
 	Password      string `yaml:"password"`       // App password (not main password)
 	Folder        string `yaml:"folder"`         // Folder to monitor (default: "INBOX")
 	AutoArchive   bool   `yaml:"auto_archive"`   // Automatically move processed emails to archive folder
-	ArchiveFolder string `yaml:"archive_folder"` // Folder to archive emails to (default: "Eraser")
+	ArchiveFolder string `yaml:"archive_folder"` // Folder to archive emails to (default: "NOSPAM.PM")
 }
 
 // Pipeline holds settings for the automation pipeline
@@ -69,10 +69,28 @@ type Profile struct {
 
 func (p Profile) FullName() string { return p.FirstName + " " + p.LastName }
 
+// BrevoAPIKeyEnv is the environment variable consulted when the config
+// file does not carry a Brevo API key.
+const BrevoAPIKeyEnv = "BREVO_API_KEY"
+
 type EmailConfig struct {
-	Provider string     `yaml:"provider"`
-	From     string     `yaml:"from"`
-	SMTP     SMTPConfig `yaml:"smtp,omitempty"`
+	Provider string      `yaml:"provider"` // "brevo" or "smtp"
+	From     string      `yaml:"from"`
+	Brevo    BrevoConfig `yaml:"brevo,omitempty"`
+	SMTP     SMTPConfig  `yaml:"smtp,omitempty"`
+}
+
+// BrevoConfig holds settings for the Brevo transactional email API.
+type BrevoConfig struct {
+	APIKey string `yaml:"api_key,omitempty"` // Falls back to $BREVO_API_KEY when empty
+}
+
+// ResolvedAPIKey returns the configured key, or the value of $BREVO_API_KEY.
+func (b BrevoConfig) ResolvedAPIKey() string {
+	if b.APIKey != "" {
+		return b.APIKey
+	}
+	return os.Getenv(BrevoAPIKeyEnv)
 }
 
 type Email = EmailConfig
@@ -98,7 +116,7 @@ func DefaultConfigPath() string {
 	if err != nil {
 		return "config.yaml"
 	}
-	return filepath.Join(home, ".eraser", "config.yaml")
+	return filepath.Join(home, ".nospam", "config.yaml")
 }
 
 func Load(path string) (*Config, error) {
@@ -128,7 +146,7 @@ func Load(path string) (*Config, error) {
 		cfg.Inbox.Folder = "INBOX"
 	}
 	if cfg.Inbox.ArchiveFolder == "" {
-		cfg.Inbox.ArchiveFolder = "Eraser"
+		cfg.Inbox.ArchiveFolder = "NOSPAM.PM"
 	}
 	if cfg.Inbox.Provider == "gmail" && cfg.Inbox.Server == "" {
 		cfg.Inbox.Server = "imap.gmail.com"
@@ -174,14 +192,20 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("email: from address is required")
 	}
 
-	if c.Email.Provider != "smtp" {
-		return fmt.Errorf("email: unknown provider %q (only smtp is supported)", c.Email.Provider)
-	}
-	if c.Email.SMTP.Host == "" {
-		return fmt.Errorf("email.smtp: host is required")
-	}
-	if c.Email.SMTP.Port == 0 {
-		return fmt.Errorf("email.smtp: port is required")
+	switch c.Email.Provider {
+	case "brevo":
+		if c.Email.Brevo.ResolvedAPIKey() == "" {
+			return fmt.Errorf("email.brevo: api_key is required (or set $%s)", BrevoAPIKeyEnv)
+		}
+	case "smtp":
+		if c.Email.SMTP.Host == "" {
+			return fmt.Errorf("email.smtp: host is required")
+		}
+		if c.Email.SMTP.Port == 0 {
+			return fmt.Errorf("email.smtp: port is required")
+		}
+	default:
+		return fmt.Errorf("email: unknown provider %q (supported: brevo, smtp)", c.Email.Provider)
 	}
 
 	return nil

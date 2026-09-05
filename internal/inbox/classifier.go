@@ -168,8 +168,8 @@ var (
 
 	// Test email patterns (should be skipped from review)
 	testEmailPatterns = []regexp.Regexp{
-		*regexp.MustCompile(`(?i)eraser\s+test\s+email`),
-		*regexp.MustCompile(`(?i)test\s+email\s+from\s+eraser`),
+		*regexp.MustCompile(`(?i)nospam\.pm\s+test\s+email`),
+		*regexp.MustCompile(`(?i)test\s+email\s+from\s+nospam\.pm`),
 		*regexp.MustCompile(`(?i)this\s+is\s+a\s+test\s+email`),
 	}
 
@@ -237,10 +237,8 @@ func ClassifyResponse(email *Email) ClassifiedResponse {
 		Email:      email,
 		Type:       ResponseUnknown,
 		Confidence: 0.0,
+		URLs:       ParseEmailURLs(email), // Extract URLs from the email
 	}
-
-	// Extract URLs from the email
-	result.URLs = ParseEmailURLs(email)
 
 	// Get the text content to analyze
 	content := email.Body
@@ -252,11 +250,11 @@ func ClassifyResponse(email *Email) ClassifiedResponse {
 	// Also check subject
 	subject := strings.ToLower(email.Subject)
 
-	// Check if this is a test email (from Eraser itself)
+	// Check if this is a test email (from NOSPAM.PM itself)
 	if isTestEmail(subject, content) {
 		result.Type = ResponseSuccess
 		result.Confidence = 1.0
-		result.Reason = "Test email from Eraser - email configuration verified"
+		result.Reason = "Test email from NOSPAM.PM - email configuration verified"
 		result.NeedsReview = false
 		return result
 	}
@@ -609,7 +607,7 @@ func SummarizeResponses(responses []ClassifiedResponse) Summary {
 	return summary
 }
 
-// isTestEmail checks if an email is a test email from Eraser
+// isTestEmail checks if an email is a test email from NOSPAM.PM
 func isTestEmail(subject, content string) bool {
 	for _, pattern := range testEmailPatterns {
 		if pattern.MatchString(subject) || pattern.MatchString(content) {

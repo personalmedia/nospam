@@ -1,5 +1,7 @@
 # Binaries
-/eraser
+/nospam
+/bin/*
+!/bin/build.sh
 *.exe
 *.dll
 *.so

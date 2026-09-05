@@ -6,7 +6,7 @@ import (
 	"net/mail"
 	"strings"
 
-	"github.com/eraser-privacy/eraser/internal/config"
+	"github.com/personalmedia/nospam/internal/config"
 )
 
 type Message struct {
@@ -27,11 +27,16 @@ type Sender interface {
 	Name() string
 }
 
+// NewSender builds the sender for the configured provider.
+// An empty provider keeps the historical SMTP behaviour for old config files.
 func NewSender(cfg config.EmailConfig) (Sender, error) {
-	if cfg.Provider == "" || cfg.Provider == "smtp" {
+	switch cfg.Provider {
+	case "brevo":
+		return NewBrevoSender(cfg.Brevo, cfg.From), nil
+	case "", "smtp":
 		return NewSMTPSender(cfg.SMTP, cfg.From), nil
 	}
-	return nil, fmt.Errorf("unknown email provider: %s (only smtp is supported)", cfg.Provider)
+	return nil, fmt.Errorf("unknown email provider: %s (supported: brevo, smtp)", cfg.Provider)
 }
 
 // ValidateEmail checks for injection characters and RFC 5322 compliance

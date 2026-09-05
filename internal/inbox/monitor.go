@@ -11,8 +11,8 @@ import (
 	"github.com/emersion/go-imap"
 	"github.com/emersion/go-imap/client"
 	"github.com/emersion/go-message/mail"
-	"github.com/eraser-privacy/eraser/internal/broker"
-	"github.com/eraser-privacy/eraser/internal/config"
+	"github.com/personalmedia/nospam/internal/broker"
+	"github.com/personalmedia/nospam/internal/config"
 )
 
 // Monitor handles IMAP connection and email monitoring
@@ -24,17 +24,17 @@ type Monitor struct {
 
 // Email represents a parsed email from a broker
 type Email struct {
-	UID         uint32 // IMAP UID for operations like move/delete
-	MessageID   string
-	From        string
-	FromName    string // Sender display name (e.g., "Mail Delivery System")
-	FromDomain  string
-	Subject     string
-	Body        string
-	HTMLBody    string
-	ReceivedAt  time.Time
-	BrokerID    string // Matched broker ID (if found)
-	BrokerName  string // Matched broker name (if found)
+	UID        uint32 // IMAP UID for operations like move/delete
+	MessageID  string
+	From       string
+	FromName   string // Sender display name (e.g., "Mail Delivery System")
+	FromDomain string
+	Subject    string
+	Body       string
+	HTMLBody   string
+	ReceivedAt time.Time
+	BrokerID   string // Matched broker ID (if found)
+	BrokerName string // Matched broker name (if found)
 }
 
 // NewMonitor creates a new inbox monitor
@@ -298,10 +298,7 @@ func (m *Monitor) FetchBrokerEmailsFromFolder(ctx context.Context, folder string
 	var allEmails []Email
 	batchSize := 50
 	for i := 0; i < len(uids); i += batchSize {
-		end := i + batchSize
-		if end > len(uids) {
-			end = len(uids)
-		}
+		end := min(i+batchSize, len(uids))
 
 		seqSet := new(imap.SeqSet)
 		for _, uid := range uids[i:end] {
@@ -521,7 +518,7 @@ func (m *Monitor) MoveToFolder(uid uint32, folder string) error {
 
 		// Mark as deleted
 		item := imap.FormatFlagsOp(imap.AddFlags, true)
-		flags := []interface{}{imap.DeletedFlag}
+		flags := []any{imap.DeletedFlag}
 		if err := m.client.UidStore(seqSet, item, flags, nil); err != nil {
 			return fmt.Errorf("failed to mark email as deleted: %w", err)
 		}
@@ -564,7 +561,7 @@ func (m *Monitor) ArchiveEmails(uids []uint32, folder string) error {
 
 		// Mark as deleted
 		item := imap.FormatFlagsOp(imap.AddFlags, true)
-		flags := []interface{}{imap.DeletedFlag}
+		flags := []any{imap.DeletedFlag}
 		if err := m.client.UidStore(seqSet, item, flags, nil); err != nil {
 			return fmt.Errorf("failed to mark emails as deleted: %w", err)
 		}

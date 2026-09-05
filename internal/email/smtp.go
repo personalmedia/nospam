@@ -7,7 +7,7 @@ import (
 	"net/smtp"
 	"strings"
 
-	"github.com/eraser-privacy/eraser/internal/config"
+	"github.com/personalmedia/nospam/internal/config"
 )
 
 type SMTPSender struct {

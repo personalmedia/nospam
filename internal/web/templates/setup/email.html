@@ -23,12 +23,59 @@
 
             <!-- Header -->
             <div class="text-center mb-6">
-                <h1 class="font-display text-2xl font-bold text-primary mb-2">Connect Your Gmail</h1>
-                <p class="text-secondary">We'll send removal requests from your email</p>
+                <h1 class="font-display text-2xl font-bold text-primary mb-2">Connect Your Email</h1>
+                <p class="text-secondary">Choose how NOSPAM.PM will send removal requests</p>
             </div>
 
-            <!-- Step-by-Step Instructions -->
-            <div class="rounded-xl p-5 mb-6" style="background: var(--bg-elevated); border: 1px solid var(--border);">
+            <!-- Provider Selector -->
+            <div class="grid grid-cols-2 gap-3 mb-6" id="provider-picker">
+                <label class="rounded-xl p-4 cursor-pointer" style="background: var(--bg-elevated); border: 1px solid var(--border);">
+                    <input type="radio" name="provider" form="email-form" value="brevo" class="mr-2"
+                        {{if ne .Email.Provider "smtp"}}checked{{end}} onchange="showProvider('brevo')">
+                    <span class="font-medium text-primary">Brevo API</span>
+                    <p class="text-xs text-muted mt-1">Recommended. Free plan sends 300 emails/day.</p>
+                </label>
+                <label class="rounded-xl p-4 cursor-pointer" style="background: var(--bg-elevated); border: 1px solid var(--border);">
+                    <input type="radio" name="provider" form="email-form" value="smtp" class="mr-2"
+                        {{if eq .Email.Provider "smtp"}}checked{{end}} onchange="showProvider('smtp')">
+                    <span class="font-medium text-primary">Gmail SMTP</span>
+                    <p class="text-xs text-muted mt-1">Uses a Google App Password.</p>
+                </label>
+            </div>
+            {{if .Errors.provider}}
+            <p class="mb-4 text-sm text-error">{{.Errors.provider}}</p>
+            {{end}}
+
+            <!-- Brevo Instructions -->
+            <div class="rounded-xl p-5 mb-6 provider-section" data-provider="brevo" style="background: var(--bg-elevated); border: 1px solid var(--border);">
+                <h3 class="font-display font-semibold text-primary mb-4">Before you start</h3>
+                <div class="space-y-4">
+                    <div class="flex gap-3">
+                        <div class="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold" style="background: var(--accent-muted); color: var(--accent);">1</div>
+                        <div class="flex-1">
+                            <p class="text-primary font-medium text-sm">Create a free Brevo account</p>
+                            <p class="text-muted text-sm mt-1">Sign up at <a href="https://www.brevo.com" target="_blank" class="text-accent hover:underline">brevo.com</a> and verify the sender address you will send from</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <div class="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold" style="background: var(--accent-muted); color: var(--accent);">2</div>
+                        <div class="flex-1">
+                            <p class="text-primary font-medium text-sm">Generate an API key</p>
+                            <p class="text-muted text-sm mt-1">Open <a href="https://app.brevo.com/settings/keys/api" target="_blank" class="text-accent hover:underline">SMTP &amp; API → API Keys</a> and create a new key</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <div class="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold" style="background: var(--accent-muted); color: var(--accent);">3</div>
+                        <div class="flex-1">
+                            <p class="text-primary font-medium text-sm">Paste the key below</p>
+                            <p class="text-muted text-sm mt-1">Or leave it empty and export <code>BREVO_API_KEY</code> before starting NOSPAM.PM</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gmail Step-by-Step Instructions -->
+            <div class="rounded-xl p-5 mb-6 provider-section" data-provider="smtp" style="background: var(--bg-elevated); border: 1px solid var(--border);">
                 <h3 class="font-display font-semibold text-primary mb-4 flex items-center gap-2">
                     <svg class="w-5 h-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
@@ -76,9 +123,35 @@
                 </div>
             </div>
 
-            <form method="POST" action="/setup/email" class="space-y-5">
-                {{.CSRFField}}
+            <form method="POST" action="/setup/email" class="space-y-5" id="email-form">
 
+                <!-- Brevo fields -->
+                <div class="provider-section space-y-5" data-provider="brevo">
+                    <div>
+                        <label for="brevo_api_key" class="label">Brevo API Key</label>
+                        <input type="password" name="brevo_api_key" id="brevo_api_key"
+                            value="{{.Email.Brevo.APIKey}}"
+                            class="input {{if .Errors.brevo_api_key}}border-error{{end}}"
+                            placeholder="xkeysib-...">
+                        {{if .Errors.brevo_api_key}}
+                        <p class="mt-1 text-sm text-error">{{.Errors.brevo_api_key}}</p>
+                        {{end}}
+                    </div>
+                    <div>
+                        <label for="brevo_from" class="label">From Address</label>
+                        <input type="email" name="brevo_from" id="brevo_from"
+                            value="{{.Email.From}}"
+                            class="input {{if .Errors.brevo_from}}border-error{{end}}"
+                            placeholder="you@yourdomain.com">
+                        {{if .Errors.brevo_from}}
+                        <p class="mt-1 text-sm text-error">{{.Errors.brevo_from}}</p>
+                        {{end}}
+                        <p class="mt-1 text-xs text-muted">Must be a verified sender in your Brevo account</p>
+                    </div>
+                </div>
+
+                <!-- Gmail fields -->
+                <div class="provider-section space-y-5" data-provider="smtp">
                 <!-- Gmail Address -->
                 <div>
                     <label for="smtp_username" class="label">Gmail Address</label>
@@ -112,6 +185,7 @@
                 {{if .Errors.smtp_tls}}
                 <p class="text-sm text-error">{{.Errors.smtp_tls}}</p>
                 {{end}}
+                </div><!-- /Gmail fields -->
 
                 <!-- Navigation -->
                 <div class="flex items-center justify-between pt-4">
@@ -137,6 +211,14 @@
         </p>
     </div>
 </div>
+<script>
+    function showProvider(name) {
+        document.querySelectorAll('.provider-section').forEach(function (el) {
+            el.hidden = el.dataset.provider !== name;
+        });
+    }
+    showProvider(document.querySelector('input[name="provider"]:checked').value);
+</script>
 {{end}}
 
 {{template "layout" .}}

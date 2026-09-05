@@ -1,22 +1,22 @@
-# Eraser
+# NOSPAM.PM
 
-Take back your privacy. Eraser sends data removal requests to 750+ data brokers on your behalf—for free.
+Take back your privacy. NOSPAM.PM sends data removal requests to 750+ data brokers on your behalf—for free.
 
-You know those sites like Spokeo, BeenVerified, and Whitepages that have your home address, phone number, and family members' names? They're called data brokers, and there are hundreds of them. Services like Incogni and DeleteMe charge $100+/year to send opt-out requests to these companies. Eraser does the same thing, but it's open source and completely free.
+You know those sites like Spokeo, BeenVerified, and Whitepages that have your home address, phone number, and family members' names? They're called data brokers, and there are hundreds of them. Services like Incogni and DeleteMe charge $100+/year to send opt-out requests to these companies. NOSPAM.PM does the same thing, but it's open source and completely free.
 
 ### What to Expect
 
-**The good:** Eraser automatically sends removal request emails to 750+ data brokers. Many brokers process these requests automatically—you send the email, they remove your data, done.
+**The good:** NOSPAM.PM automatically sends removal request emails to 750+ data brokers. Many brokers process these requests automatically—you send the email, they remove your data, done.
 
-**The reality:** Some brokers require additional steps. They might send you a confirmation link to click, ask you to fill out a form on their website, or request identity verification. Eraser tracks these responses and shows you exactly what needs manual attention.
+**The reality:** Some brokers require additional steps. They might send you a confirmation link to click, ask you to fill out a form on their website, or request identity verification. NOSPAM.PM tracks these responses and shows you exactly what needs manual attention.
 
-**The bottom line:** You're not paying $100+/year, and you're taking real action to protect your privacy. Even with some manual steps, Eraser handles the heavy lifting and gives you a fighting chance against the data broker industry.
+**The bottom line:** You're not paying $100+/year, and you're taking real action to protect your privacy. Even with some manual steps, NOSPAM.PM handles the heavy lifting and gives you a fighting chance against the data broker industry.
 
 ---
 
 ## The Easy Way (Web Interface)
 
-If you're not comfortable with command-line tools, Eraser has a visual interface that runs in your web browser.
+If you're not comfortable with command-line tools, NOSPAM.PM has a visual interface that runs in your web browser.
 
 ### What You'll Need
 
@@ -25,20 +25,20 @@ If you're not comfortable with command-line tools, Eraser has a visual interface
 
 ### Getting Started
 
-**Step 1: Download Eraser**
+**Step 1: Download NOSPAM.PM**
 
 Open your terminal (on Mac, search for "Terminal"; on Windows, use PowerShell) and run:
 
 ```bash
-git clone https://github.com/eraser-privacy/eraser.git
-cd eraser
-go build -o eraser ./cmd/eraser
+git clone https://github.com/personalmedia/nospam.git
+cd nospam
+go build -o nospam ./cmd/nospam
 ```
 
 **Step 2: Start the Web Interface**
 
 ```bash
-./eraser serve
+./nospam serve
 ```
 
 Open your browser and go to `http://localhost:8080`
@@ -54,11 +54,11 @@ From the dashboard, you can:
 - Send requests one at a time or in bulk
 - Track which requests have been sent and their status
 
-That's it. The whole process takes about 10 minutes to set up, and then Eraser handles the rest.
+That's it. The whole process takes about 10 minutes to set up, and then NOSPAM.PM handles the rest.
 
 ### Setting Up Gmail
 
-Eraser uses your Gmail account to send removal requests. You'll need to create an "App Password" (Google doesn't allow third-party apps to use your regular password).
+NOSPAM.PM uses your Gmail account to send removal requests. You'll need to create an "App Password" (Google doesn't allow third-party apps to use your regular password).
 
 **One-time setup (takes 2 minutes):**
 
@@ -68,57 +68,57 @@ Eraser uses your Gmail account to send removal requests. You'll need to create a
 4. Select "Mail" and your device, then click "Generate"
 5. Copy the 16-character password (looks like `xxxx xxxx xxxx xxxx`)
 
-That's the password you'll use in Eraser's setup wizard. Your regular Gmail password won't work.
+That's the password you'll use in NOSPAM.PM's setup wizard. Your regular Gmail password won't work.
 
-**Daily sending limits:** Gmail allows ~500 emails per day. Eraser automatically chunks large sends across multiple days (250/day to stay safe) so you don't hit rate limits.
+**Daily sending limits:** Gmail allows ~500 emails per day. NOSPAM.PM automatically chunks large sends across multiple days (250/day to stay safe) so you don't hit rate limits.
 
 ---
 
 ## For Developers: CLI Usage
 
-If you prefer the command line, Eraser has a full CLI.
+If you prefer the command line, NOSPAM.PM has a full CLI.
 
 ### Installation
 
 ```bash
-git clone https://github.com/eraser-privacy/eraser.git
-cd eraser
-go build -o eraser ./cmd/eraser
+git clone https://github.com/personalmedia/nospam.git
+cd nospam
+go build -o nospam ./cmd/nospam
 ```
 
 ### Quick Start
 
 ```bash
 # Interactive setup
-./eraser init
+./nospam init
 
 # Preview what would be sent (no emails go out)
-./eraser send --dry-run
+./nospam send --dry-run
 
 # Send removal requests to all brokers
-./eraser send
+./nospam send
 
 # Check your history
-./eraser status
+./nospam status
 ```
 
 ### Commands
 
 | Command | What it does |
 |---------|--------------|
-| `eraser init` | Interactive config setup |
-| `eraser send` | Send removal requests |
-| `eraser send --dry-run` | Preview without sending |
-| `eraser list-brokers` | Show all 750+ brokers |
-| `eraser status` | View history and stats |
-| `eraser status --limit 50` | Show more history |
-| `eraser add-broker` | Add a custom broker |
-| `eraser serve` | Start web interface |
-| `eraser serve -p 3000` | Web interface on custom port |
+| `nospam init` | Interactive config setup |
+| `nospam send` | Send removal requests |
+| `nospam send --dry-run` | Preview without sending |
+| `nospam list-brokers` | Show all 750+ brokers |
+| `nospam status` | View history and stats |
+| `nospam status --limit 50` | Show more history |
+| `nospam add-broker` | Add a custom broker |
+| `nospam serve` | Start web interface |
+| `nospam serve -p 3000` | Web interface on custom port |
 
 ### Configuration File
 
-Your config lives at `~/.eraser/config.yaml`. Here's the full schema:
+Your config lives at `~/.nospam/config.yaml`. Here's the full schema:
 
 ```yaml
 profile:
@@ -135,15 +135,19 @@ profile:
   date_of_birth: "1990-01-15"
 
 email:
-  provider: smtp
-  from: jane@gmail.com
+  provider: brevo   # or "smtp"
+  from: jane@example.com  # must be a verified Brevo sender
 
-  smtp:
-    host: smtp.gmail.com
-    port: 465
-    username: jane@gmail.com
-    password: your-16-char-app-password  # From Google App Passwords
-    use_tls: true
+  brevo:
+    api_key: xkeysib-...  # or leave empty and export BREVO_API_KEY
+
+  # Alternative: Gmail SMTP
+  # smtp:
+  #   host: smtp.gmail.com
+  #   port: 465
+  #   username: jane@gmail.com
+  #   password: your-16-char-app-password  # From Google App Passwords
+  #   use_tls: true
 
 options:
   template: generic  # or "gdpr" or "ccpa"
@@ -162,7 +166,7 @@ options:
 
 ### Email Templates
 
-Eraser includes three templates:
+NOSPAM.PM includes three templates:
 
 - **GDPR** — Invokes Article 17 "Right to Erasure" under EU law
 - **CCPA** — Invokes California Consumer Privacy Act rights
@@ -187,14 +191,14 @@ The broker database is at `data/brokers.yaml`. To add one:
 Or use the interactive command:
 
 ```bash
-./eraser add-broker
+./nospam add-broker
 ```
 
 ---
 
 ## Automate It with GitHub Actions
 
-Want Eraser to run automatically every month? Fork the repo and set up GitHub Actions.
+Want NOSPAM.PM to run automatically every month? Fork the repo and set up GitHub Actions.
 
 ### Setup
 
@@ -205,25 +209,25 @@ Want Eraser to run automatically every month? Fork the repo and set up GitHub Ac
 **Required:**
 | Secret | Value |
 |--------|-------|
-| `ERASER_FIRST_NAME` | Your first name |
-| `ERASER_LAST_NAME` | Your last name |
-| `ERASER_EMAIL` | Your Gmail address |
-| `ERASER_EMAIL_PROVIDER` | `smtp` |
-| `ERASER_TEMPLATE` | `gdpr`, `ccpa`, or `generic` |
-| `ERASER_SMTP_HOST` | `smtp.gmail.com` |
-| `ERASER_SMTP_PORT` | `465` |
-| `ERASER_SMTP_USERNAME` | Your Gmail address |
-| `ERASER_SMTP_PASSWORD` | Your Gmail App Password |
+| `NOSPAM_FIRST_NAME` | Your first name |
+| `NOSPAM_LAST_NAME` | Your last name |
+| `NOSPAM_EMAIL` | Your Gmail address |
+| `NOSPAM_EMAIL_PROVIDER` | `smtp` |
+| `NOSPAM_TEMPLATE` | `gdpr`, `ccpa`, or `generic` |
+| `NOSPAM_SMTP_HOST` | `smtp.gmail.com` |
+| `NOSPAM_SMTP_PORT` | `465` |
+| `NOSPAM_SMTP_USERNAME` | Your Gmail address |
+| `NOSPAM_SMTP_PASSWORD` | Your Gmail App Password |
 
 **Optional (but recommended):**
 | Secret | Value |
 |--------|-------|
-| `ERASER_ADDRESS` | Street address |
-| `ERASER_CITY` | City |
-| `ERASER_STATE` | State |
-| `ERASER_ZIP_CODE` | ZIP code |
-| `ERASER_COUNTRY` | Country |
-| `ERASER_PHONE` | Phone number |
+| `NOSPAM_ADDRESS` | Street address |
+| `NOSPAM_CITY` | City |
+| `NOSPAM_STATE` | State |
+| `NOSPAM_ZIP_CODE` | ZIP code |
+| `NOSPAM_COUNTRY` | Country |
+| `NOSPAM_PHONE` | Phone number |
 
 The workflow runs on the 1st of every month. You can also trigger it manually from the Actions tab.
 
@@ -243,13 +247,13 @@ Yes, with caveats:
 
 - **Most brokers comply.** They're legally required to under GDPR (EU) and CCPA (California). Even brokers not covered by these laws often honor requests to avoid liability.
 - **Some require manual steps.** About 20-30% of brokers will respond asking you to:
-  - Click a confirmation link (Eraser detects these and shows them to you)
-  - Fill out an opt-out form on their website (Eraser tracks these as "pending tasks")
+  - Click a confirmation link (NOSPAM.PM detects these and shows them to you)
+  - Fill out an opt-out form on their website (NOSPAM.PM tracks these as "pending tasks")
   - Verify your identity via email reply
 - **It's not instant.** Brokers have up to 30-45 days to process requests (varies by law). Some are faster.
-- **You'll need to repeat this.** Data brokers buy and sell data continuously. Running Eraser monthly keeps you off their lists.
+- **You'll need to repeat this.** Data brokers buy and sell data continuously. Running NOSPAM.PM monthly keeps you off their lists.
 
-**The Pipeline view** in Eraser's web UI shows you exactly which brokers need manual attention. It's not fully automated, but it's free—and it does the tedious work of sending 750+ emails and tracking responses for you.
+**The Pipeline view** in NOSPAM.PM's web UI shows you exactly which brokers need manual attention. It's not fully automated, but it's free—and it does the tedious work of sending 750+ emails and tracking responses for you.
 
 ---
 
@@ -257,7 +261,7 @@ Yes, with caveats:
 
 | Service | Price | Brokers | Open Source |
 |---------|-------|---------|-------------|
-| **Eraser** | Free | 750+ | Yes |
+| **NOSPAM.PM** | Free | 750+ | Yes |
 | Incogni | $77/year | 180+ | No |
 | DeleteMe | $129/year | 750+ | No |
 | Privacy Duck | $500+/year | 500+ | No |
@@ -278,12 +282,12 @@ Contributions are welcome. The most helpful things:
 ## Project Structure
 
 ```
-eraser/
-├── cmd/eraser/main.go       # CLI entry point
+nospam/
+├── cmd/nospam/main.go       # CLI entry point
 ├── internal/
 │   ├── broker/              # Broker loading and filtering
 │   ├── config/              # Configuration handling
-│   ├── email/               # SMTP, SendGrid, Resend senders
+│   ├── email/               # Brevo API and SMTP senders
 │   ├── history/             # SQLite request tracking
 │   ├── template/            # Email template rendering
 │   └── web/                 # Web UI server and handlers

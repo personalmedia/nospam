@@ -379,15 +379,15 @@ func TestTestEmailPatterns(t *testing.T) {
 		expected ResponseType
 	}{
 		{
-			name:     "Eraser Test Email in subject",
-			subject:  "Eraser Test Email",
+			name:     "NOSPAM.PM Test Email in subject",
+			subject:  "NOSPAM.PM Test Email",
 			body:     "",
 			expected: ResponseSuccess,
 		},
 		{
 			name:     "Test email in body",
 			subject:  "Re: Test",
-			body:     "This is a test email from Eraser to verify your email configuration.",
+			body:     "This is a test email from NOSPAM.PM to verify your email configuration.",
 			expected: ResponseSuccess,
 		},
 	}

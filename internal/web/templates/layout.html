@@ -4,8 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{.Title}} - Eraser</title>
-    {{if .CSRFToken}}<meta name="csrf-token" content="{{.CSRFToken}}">{{end}}
+    <title>{{.Title}} - NOSPAM.PM</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +27,7 @@
 
     <style>
         /* ============================================
-           ERASER DESIGN SYSTEM - "Digital Sanctuary"
+           NOSPAM.PM DESIGN SYSTEM - "Digital Sanctuary"
            ============================================ */
 
         /* CSS Custom Properties - Dark Theme (Default) */
@@ -521,14 +520,14 @@
     <script>
         // Theme management
         const getTheme = () => {
-            const stored = localStorage.getItem('eraser-theme');
+            const stored = localStorage.getItem('nospam-theme');
             if (stored) return stored;
             return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         };
 
         const setTheme = (theme) => {
             document.documentElement.classList.toggle('light', theme === 'light');
-            localStorage.setItem('eraser-theme', theme);
+            localStorage.setItem('nospam-theme', theme);
 
             // Update toggle icon
             const toggle = document.getElementById('theme-toggle');
@@ -561,7 +560,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                             </svg>
                         </div>
-                        <span class="font-display text-xl font-bold text-primary">Eraser</span>
+                        <span class="font-display text-xl font-bold text-primary">NOSPAM.PM</span>
                     </a>
 
                     <!-- Desktop Navigation -->
@@ -615,10 +614,10 @@
                     <svg class="w-5 h-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                     </svg>
-                    <span class="text-sm text-muted">Eraser - Open Source Privacy Protection</span>
+                    <span class="text-sm text-muted">NOSPAM.PM - Open Source Privacy Protection</span>
                 </div>
                 <div class="flex items-center gap-4 text-sm text-muted">
-                    <a href="https://github.com/eraser-privacy/eraser" target="_blank" class="hover:text-primary transition-colors">GitHub</a>
+                    <a href="https://github.com/personalmedia/nospam" target="_blank" class="hover:text-primary transition-colors">GitHub</a>
                     <span>v1.0.0</span>
                 </div>
             </div>
@@ -626,15 +625,7 @@
     </footer>
 
     <script>
-        // Configure HTMX to send CSRF token with all requests
         document.addEventListener('DOMContentLoaded', function() {
-            var csrfToken = document.querySelector('meta[name="csrf-token"]');
-            if (csrfToken) {
-                document.body.addEventListener('htmx:configRequest', function(evt) {
-                    evt.detail.headers['X-CSRF-Token'] = csrfToken.content;
-                });
-            }
-
             // Initialize theme toggle icon
             setTheme(getTheme());
         });

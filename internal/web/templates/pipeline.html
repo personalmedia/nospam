@@ -33,7 +33,7 @@
                     Scan Inbox
                 </button>
                 <div class="absolute right-0 mt-2 w-72 p-3 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10" style="background: var(--bg-elevated); border: 1px solid var(--border);">
-                    <p class="text-xs text-secondary">Fetches new emails from data brokers and extracts opt-out form links. Processed emails are automatically moved to an "Eraser" folder in your inbox.</p>
+                    <p class="text-xs text-secondary">Fetches new emails from data brokers and extracts opt-out form links. Processed emails are automatically moved to an "NOSPAM.PM" folder in your inbox.</p>
                 </div>
             </div>
             <div class="relative group">
@@ -91,7 +91,7 @@
                 </li>
                 <li class="flex items-start gap-2">
                     <span class="flex-shrink-0 w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-xs flex items-center justify-center font-medium">3</span>
-                    <span><strong>Click "Scan Inbox"</strong> to fetch broker emails and extract opt-out form links (emails are moved to an "Eraser" folder)</span>
+                    <span><strong>Click "Scan Inbox"</strong> to fetch broker emails and extract opt-out form links (emails are moved to an "NOSPAM.PM" folder)</span>
                 </li>
                 <li class="flex items-start gap-2">
                     <span class="flex-shrink-0 w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-xs flex items-center justify-center font-medium">4</span>
@@ -457,7 +457,7 @@ function filterResponses(type) {
         </svg>
     </div>
     <p class="text-secondary mb-1">No responses yet</p>
-    <p class="text-sm text-muted">Run <code class="px-1 py-0.5 rounded" style="background: var(--bg-elevated);">eraser monitor</code> to check for broker responses</p>
+    <p class="text-sm text-muted">Run <code class="px-1 py-0.5 rounded" style="background: var(--bg-elevated);">nospam monitor</code> to check for broker responses</p>
 </div>
 {{end}}
 {{end}}

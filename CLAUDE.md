@@ -2,28 +2,28 @@
 
 ## Project Overview
 
-Eraser is an open-source CLI tool that automatically sends data removal requests to data brokers. It's a free alternative to paid services like Incogni and DeleteMe. Users provide their personal information, and the tool sends GDPR, CCPA, or generic removal request emails to 750+ data brokers.
+NOSPAM.PM is an open-source CLI tool that automatically sends data removal requests to data brokers. It's a free alternative to paid services like Incogni and DeleteMe. Users provide their personal information, and the tool sends GDPR, CCPA, or generic removal request emails to 750+ data brokers.
 
 ## Tech Stack
 
-- **Language**: Go 1.21+
+- **Language**: Go 1.27+
 - **CLI Framework**: Cobra (`github.com/spf13/cobra`)
-- **Email**: SMTP or SendGrid API
+- **Email**: Brevo API (default) or SMTP
 - **Database**: SQLite (for history tracking via `modernc.org/sqlite`)
 - **Config**: YAML (`gopkg.in/yaml.v3`)
 
 ## Project Structure
 
 ```
-eraser/
-├── cmd/eraser/main.go       # CLI entry point, all commands defined here
+nospam/
+├── cmd/nospam/main.go       # CLI entry point, all commands defined here
 ├── internal/
 │   ├── broker/broker.go     # Broker struct and YAML loading/filtering
 │   ├── config/config.go     # User configuration (profile, email settings)
 │   ├── email/
 │   │   ├── sender.go        # Email sender interface
-│   │   ├── smtp.go          # SMTP implementation
-│   │   └── sendgrid.go      # SendGrid implementation
+│   │   ├── brevo.go         # Brevo REST API implementation (default)
+│   │   └── smtp.go          # SMTP implementation
 │   ├── history/history.go   # SQLite history tracking
 │   └── template/
 │       ├── template.go      # Template rendering engine
@@ -54,40 +54,40 @@ Three email templates are available:
 - **Generic**: General privacy request referencing multiple laws
 
 ### Flow
-1. Load user config from `~/.eraser/config.yaml`
+1. Load user config from `~/.nospam/config.yaml`
 2. Load brokers from `data/brokers.yaml`
 3. Filter by region and exclusions
 4. For each broker, render email template with user + broker data
-5. Send via SMTP or SendGrid
+5. Send via Brevo API or SMTP
 6. Record result in SQLite history
 
 ## Common Commands
 
 ```bash
 # Build the project
-go build -o eraser ./cmd/eraser
+go build -o nospam ./cmd/nospam
 
 # Run tests
 go test ./...
 
 # List all brokers
-./eraser list-brokers
+./nospam list-brokers
 
 # Preview emails without sending
-./eraser send --dry-run
+./nospam send --dry-run
 
 # Send removal requests
-./eraser send
+./nospam send
 
 # View send history
-./eraser status
+./nospam status
 ```
 
 ## Configuration
 
-User config is stored at `~/.eraser/config.yaml`. See `config.example.yaml` for the full schema. Key sections:
+User config is stored at `~/.nospam/config.yaml`. See `config.example.yaml` for the full schema. Key sections:
 - `profile`: User's personal info (name, address, etc.)
-- `email`: Provider settings (SMTP or SendGrid)
+- `email`: Provider settings (Brevo or SMTP)
 - `options`: Template choice, rate limiting, region filters
 
 ## Adding Brokers
@@ -108,13 +108,13 @@ The broker database now includes 750+ brokers from the Privacy Rights Clearingho
 - **Error handling**: Wrap errors with context using `fmt.Errorf("context: %w", err)`
 - **Config loading**: Uses YAML with struct tags for marshaling
 - **Templates**: Go `text/template` with embedded files via `//go:embed`
-- **CLI commands**: Defined in `cmd/eraser/main.go` using Cobra
+- **CLI commands**: Defined in `cmd/nospam/main.go` using Cobra
 
 ## Important Files
 
 | File | Purpose |
 |------|---------|
-| `cmd/eraser/main.go` | All CLI commands and main logic |
+| `cmd/nospam/main.go` | All CLI commands and main logic |
 | `internal/broker/broker.go` | Broker type and database operations |
 | `internal/template/template.go` | Email template rendering |
 | `data/brokers.yaml` | Data broker database (750+ entries) |
@@ -133,7 +133,7 @@ The broker database now includes 750+ brokers from the Privacy Rights Clearingho
 
 1. **Phase 1: Foundation** - Web server with Chi router, Tailwind/HTMX, dashboard
 2. **Phase 2: Setup Wizard** - Multi-step wizard for profile and email config
-3. **Phase 3: Resend Integration** - Resend email sender implemented
+3. **Phase 3: Brevo Integration** - Brevo API email sender implemented
 4. **Phase 4: Broker Management UI** - Search/filter, status display, individual/bulk send
 5. **Phase 5: History UI** - History list with partial template for HTMX updates
 6. **Phase 6: Polish** - CSRF protection with gorilla/csrf, security headers
@@ -145,17 +145,16 @@ The broker database now includes 750+ brokers from the Privacy Rights Clearingho
 - `internal/web/templates/` - HTML templates (layout.html, dashboard.html, brokers.html, history.html, setup/*.html)
 - `internal/web/templates/partials/` - HTMX partial templates (broker-list.html, history-list.html)
 - `internal/web/static/` - Tailwind CSS and HTMX JS
-- `internal/email/resend.go` - Resend API email sender
+- `internal/email/brevo.go` - Brevo API email sender
 
 **Email Providers Supported:**
+- `brevo` - Brevo transactional API (default; key from `email.brevo.api_key` or `$BREVO_API_KEY`)
 - `smtp` - Traditional SMTP (Gmail, Outlook)
-- `sendgrid` - SendGrid API
-- `resend` - Resend API (recommended for non-technical users)
 
 **Running the Web UI:**
 ```bash
-./eraser serve          # Starts on localhost:8080
-./eraser serve -p 3000  # Custom port
+./nospam serve          # Starts on localhost:8080
+./nospam serve -p 3000  # Custom port
 ```
 
 **Key Features:**
@@ -168,14 +167,13 @@ The broker database now includes 750+ brokers from the Privacy Rights Clearingho
 **Config Structure** (`internal/config/config.go`):
 ```go
 type EmailConfig struct {
-    Provider string         // "smtp", "sendgrid", or "resend"
+    Provider string      // "brevo" or "smtp"
     From     string
+    Brevo    BrevoConfig
     SMTP     SMTPConfig
-    SendGrid SendGridConfig
-    Resend   ResendConfig
 }
 
-type ResendConfig struct {
-    APIKey string `yaml:"api_key"`
+type BrevoConfig struct {
+    APIKey string `yaml:"api_key,omitempty"` // falls back to $BREVO_API_KEY
 }
 ```

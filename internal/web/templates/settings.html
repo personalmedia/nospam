@@ -83,7 +83,7 @@
                 <div class="flex items-start justify-between py-3 border-b border-[var(--border-subtle)]">
                     <div>
                         <p class="text-sm text-muted">Provider</p>
-                        <p class="text-primary font-medium">Gmail SMTP</p>
+                        <p class="text-primary font-medium">{{if eq .Config.Email.Provider "brevo"}}Brevo API{{else}}Gmail SMTP{{end}}</p>
                     </div>
                     <span class="badge badge-success">Active</span>
                 </div>
@@ -93,7 +93,14 @@
                         <p class="text-secondary">{{.Config.Email.From}}</p>
                     </div>
                 </div>
-                {{if eq .Config.Email.Provider "smtp"}}
+                {{if eq .Config.Email.Provider "brevo"}}
+                <div class="flex items-start justify-between py-3">
+                    <div>
+                        <p class="text-sm text-muted">API Key</p>
+                        <p class="text-secondary">{{if .Config.Email.Brevo.APIKey}}Stored in config{{else}}From $BREVO_API_KEY{{end}}</p>
+                    </div>
+                </div>
+                {{else}}
                 <div class="flex items-start justify-between py-3">
                     <div>
                         <p class="text-sm text-muted">SMTP Server</p>
@@ -167,7 +174,6 @@
             {{end}}
 
             <form id="inbox-form" method="POST" action="/settings/inbox" class="{{if and .Config .Config.Inbox .Config.Inbox.Enabled}}hidden {{end}}space-y-4 mt-4">
-                {{.CSRFField}}
 
                 <div class="p-4 rounded-xl" style="background: rgba(245, 158, 11, 0.1);">
                     <h3 class="font-medium text-warning mb-2">Gmail Setup Instructions</h3>

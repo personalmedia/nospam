@@ -350,9 +350,9 @@ func (s *Store) DeleteByStatus(status Status) (int64, error) {
 func DefaultDBPath() string {
 	home, err := os.UserHomeDir()
 	if err != nil {
-		return "eraser_history.db"
+		return "nospam_history.db"
 	}
-	return filepath.Join(home, ".eraser", "history.db")
+	return filepath.Join(home, ".nospam", "history.db")
 }
 
 // ==================== Broker Response Methods ====================
@@ -510,28 +510,28 @@ func (s *Store) GetAllBrokerResponses() ([]BrokerResponse, error) {
 // GetBrokerResponses retrieves broker responses with optional filtering
 func (s *Store) GetBrokerResponses(responseType string, needsReview bool, limit int) ([]BrokerResponse, error) {
 	var query string
-	var args []interface{}
+	var args []any
 
 	if responseType != "" && needsReview {
 		query = `SELECT id, broker_id, broker_name, response_type, email_from, email_subject,
 			form_url, confirm_url, confidence, needs_review, received_at, processed_at, created_at
 			FROM broker_responses WHERE response_type = ? AND needs_review = 1 ORDER BY created_at DESC LIMIT ?`
-		args = []interface{}{responseType, limit}
+		args = []any{responseType, limit}
 	} else if responseType != "" {
 		query = `SELECT id, broker_id, broker_name, response_type, email_from, email_subject,
 			form_url, confirm_url, confidence, needs_review, received_at, processed_at, created_at
 			FROM broker_responses WHERE response_type = ? ORDER BY created_at DESC LIMIT ?`
-		args = []interface{}{responseType, limit}
+		args = []any{responseType, limit}
 	} else if needsReview {
 		query = `SELECT id, broker_id, broker_name, response_type, email_from, email_subject,
 			form_url, confirm_url, confidence, needs_review, received_at, processed_at, created_at
 			FROM broker_responses WHERE needs_review = 1 ORDER BY created_at DESC LIMIT ?`
-		args = []interface{}{limit}
+		args = []any{limit}
 	} else {
 		query = `SELECT id, broker_id, broker_name, response_type, email_from, email_subject,
 			form_url, confirm_url, confidence, needs_review, received_at, processed_at, created_at
 			FROM broker_responses ORDER BY created_at DESC LIMIT ?`
-		args = []interface{}{limit}
+		args = []any{limit}
 	}
 
 	rows, err := s.db.Query(query, args...)
@@ -743,23 +743,23 @@ func (s *Store) AddPendingTask(task *PendingTask) error {
 // GetPendingTasks retrieves pending tasks with optional filtering
 func (s *Store) GetPendingTasks(taskType TaskType, status string) ([]PendingTask, error) {
 	var query string
-	var args []interface{}
+	var args []any
 
 	if taskType != "" && status != "" {
 		query = `SELECT id, broker_id, broker_name, task_type, form_url, screenshot_path,
 			browser_state, notes, status, created_at, opened_at, completed_at
 			FROM pending_tasks WHERE task_type = ? AND status = ? ORDER BY created_at DESC`
-		args = []interface{}{taskType, status}
+		args = []any{taskType, status}
 	} else if taskType != "" {
 		query = `SELECT id, broker_id, broker_name, task_type, form_url, screenshot_path,
 			browser_state, notes, status, created_at, opened_at, completed_at
 			FROM pending_tasks WHERE task_type = ? ORDER BY created_at DESC`
-		args = []interface{}{taskType}
+		args = []any{taskType}
 	} else if status != "" {
 		query = `SELECT id, broker_id, broker_name, task_type, form_url, screenshot_path,
 			browser_state, notes, status, created_at, opened_at, completed_at
 			FROM pending_tasks WHERE status = ? ORDER BY created_at DESC`
-		args = []interface{}{status}
+		args = []any{status}
 	} else {
 		query = `SELECT id, broker_id, broker_name, task_type, form_url, screenshot_path,
 			browser_state, notes, status, created_at, opened_at, completed_at

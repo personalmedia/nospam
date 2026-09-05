@@ -18,8 +18,8 @@ const (
 	JobStatusRunning   JobStatus = "running"
 	JobStatusCompleted JobStatus = "completed"
 	JobStatusCancelled JobStatus = "cancelled"
-	JobStatusPaused    JobStatus = "paused"    // Paused due to daily limit
-	JobStatusError     JobStatus = "error"     // Stopped due to auth/config error
+	JobStatusPaused    JobStatus = "paused" // Paused due to daily limit
+	JobStatusError     JobStatus = "error"  // Stopped due to auth/config error
 )
 
 // Job represents a background email sending job
@@ -32,15 +32,15 @@ type Job struct {
 	Total         int       `json:"total"`
 	CurrentBroker string    `json:"current_broker"`
 	StartedAt     time.Time `json:"started_at"`
-	CompletedAt   time.Time `json:"completed_at,omitempty"`
+	CompletedAt   time.Time `json:"completed_at"`
 	Error         string    `json:"error,omitempty"`
-	ErrorType     string    `json:"error_type,omitempty"`   // "auth", "rate_limit", etc.
-	DailyLimit    int       `json:"daily_limit,omitempty"`  // Max emails per day
-	DaySent       int       `json:"day_sent,omitempty"`     // Emails sent today
+	ErrorType     string    `json:"error_type,omitempty"`  // "auth", "rate_limit", etc.
+	DailyLimit    int       `json:"daily_limit,omitempty"` // Max emails per day
+	DaySent       int       `json:"day_sent,omitempty"`    // Emails sent today
 
-	ctx              context.Context
-	cancelFunc       context.CancelFunc
-	mu               sync.Mutex
+	ctx                  context.Context
+	cancelFunc           context.CancelFunc
+	mu                   sync.Mutex
 	consecutiveAuthFails int // Track consecutive auth failures
 }
 
@@ -122,11 +122,11 @@ func (j *Job) Context() context.Context {
 }
 
 // ToJSON returns the job data for JSON serialization
-func (j *Job) ToJSON() map[string]interface{} {
+func (j *Job) ToJSON() map[string]any {
 	j.mu.Lock()
 	defer j.mu.Unlock()
 
-	return map[string]interface{}{
+	return map[string]any{
 		"id":             j.ID,
 		"status":         j.Status,
 		"progress":       j.Progress,

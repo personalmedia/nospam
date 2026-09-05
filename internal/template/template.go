@@ -7,8 +7,8 @@ import (
 	"text/template"
 	"time"
 
-	"github.com/eraser-privacy/eraser/internal/broker"
-	"github.com/eraser-privacy/eraser/internal/config"
+	"github.com/personalmedia/nospam/internal/broker"
+	"github.com/personalmedia/nospam/internal/config"
 )
 
 //go:embed templates/*.tmpl

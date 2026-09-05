@@ -12,15 +12,15 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/personalmedia/nospam/internal/broker"
+	"github.com/personalmedia/nospam/internal/browser"
+	"github.com/personalmedia/nospam/internal/config"
+	"github.com/personalmedia/nospam/internal/email"
+	"github.com/personalmedia/nospam/internal/history"
+	"github.com/personalmedia/nospam/internal/inbox"
+	"github.com/personalmedia/nospam/internal/template"
+	"github.com/personalmedia/nospam/internal/web"
 	"github.com/spf13/cobra"
-	"github.com/eraser-privacy/eraser/internal/broker"
-	"github.com/eraser-privacy/eraser/internal/browser"
-	"github.com/eraser-privacy/eraser/internal/config"
-	"github.com/eraser-privacy/eraser/internal/email"
-	"github.com/eraser-privacy/eraser/internal/history"
-	"github.com/eraser-privacy/eraser/internal/inbox"
-	"github.com/eraser-privacy/eraser/internal/template"
-	"github.com/eraser-privacy/eraser/internal/web"
 )
 
 var (
@@ -47,19 +47,23 @@ func resolveConfigPath() string {
 	return config.DefaultConfigPath()
 }
 
+// version is stamped at build time by bin/build.sh via -ldflags "-X main.version=...".
+var version = "dev"
+
 func main() {
 	rootCmd := &cobra.Command{
-		Use:   "eraser",
-		Short: "Eraser - Automated data broker removal requests",
-		Long: `Eraser is an open-source tool that automates sending data removal
+		Use:   "nospam",
+		Short: "NOSPAM.PM - Automated data broker removal requests",
+		Long: `NOSPAM.PM is an open-source tool that automates sending data removal
 requests to data brokers, helping you protect your privacy.
 
-It supports GDPR, CCPA, and generic removal request templates, and can
-send via Gmail SMTP.`,
+It supports GDPR, CCPA, and generic removal request templates, and sends
+through the Brevo API (recommended) or Gmail SMTP.`,
+		Version: version,
 	}
 
 	// Global flags
-	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default is $HOME/.eraser/config.yaml)")
+	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default is $HOME/.nospam/config.yaml)")
 	rootCmd.PersistentFlags().StringVar(&brokerFile, "brokers", "", "broker database file (default is ./data/brokers.yaml)")
 
 	// Add commands
@@ -152,7 +156,7 @@ func serveCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "serve",
 		Short: "Start the local web interface",
-		Long: `Start a local web server providing a browser-based interface for Eraser.
+		Long: `Start a local web server providing a browser-based interface for NOSPAM.PM.
 
 This opens a visual dashboard where you can:
 - Set up your profile and email settings
@@ -166,7 +170,7 @@ The server runs locally on your machine - no data is sent to external servers.`,
 		},
 	}
 
-	cmd.Flags().IntVar(&port, "port", 8080, "Port to listen on")
+	cmd.Flags().IntVarP(&port, "port", "p", 8189, "Port to listen on")
 
 	return cmd
 }
@@ -174,7 +178,7 @@ The server runs locally on your machine - no data is sent to external servers.`,
 func runInit() error {
 	reader := bufio.NewReader(os.Stdin)
 
-	fmt.Println("🔐 Eraser Configuration Setup")
+	fmt.Println("🔐 NOSPAM.PM Configuration Setup")
 	fmt.Println("==============================")
 	fmt.Println()
 
@@ -198,18 +202,36 @@ func runInit() error {
 	fmt.Println("📧 Email Settings")
 	fmt.Println()
 
-	cfg.Email.Provider = "smtp"
 	cfg.Email.From = cfg.Profile.Email
 
-	fmt.Println()
-	fmt.Println("Gmail SMTP Configuration:")
-	fmt.Println("  (See https://support.google.com/accounts/answer/185833 for app password setup)")
-	fmt.Println()
-	cfg.Email.SMTP.Host = "smtp.gmail.com"
-	cfg.Email.SMTP.Port = 465
-	cfg.Email.SMTP.UseTLS = true
-	cfg.Email.SMTP.Username = prompt(reader, "  Gmail address: ")
-	cfg.Email.SMTP.Password = prompt(reader, "  App password (16-character code): ")
+	fmt.Println("Provider:")
+	fmt.Println("  1. Brevo API (recommended, 300 emails/day on the free plan)")
+	fmt.Println("  2. Gmail SMTP (app password required)")
+	providerChoice := prompt(reader, "Choose [1]: ")
+	if providerChoice == "2" {
+		cfg.Email.Provider = "smtp"
+		fmt.Println()
+		fmt.Println("Gmail SMTP Configuration:")
+		fmt.Println("  (See https://support.google.com/accounts/answer/185833 for app password setup)")
+		fmt.Println()
+		cfg.Email.SMTP.Host = "smtp.gmail.com"
+		cfg.Email.SMTP.Port = 465
+		cfg.Email.SMTP.UseTLS = true
+		cfg.Email.SMTP.Username = prompt(reader, "  Gmail address: ")
+		cfg.Email.SMTP.Password = prompt(reader, "  App password (16-character code): ")
+	} else {
+		cfg.Email.Provider = "brevo"
+		fmt.Println()
+		fmt.Println("Brevo Configuration:")
+		fmt.Println("  Create a key at https://app.brevo.com/settings/keys/api")
+		fmt.Printf("  Leave blank to read the key from $%s at runtime.\n", config.BrevoAPIKeyEnv)
+		fmt.Println("  Make sure the from address is a verified sender in Brevo.")
+		fmt.Println()
+		cfg.Email.Brevo.APIKey = prompt(reader, "  API key: ")
+		if from := prompt(reader, fmt.Sprintf("  From address [%s]: ", cfg.Email.From)); from != "" {
+			cfg.Email.From = from
+		}
+	}
 
 	fmt.Println()
 	fmt.Println("⚙️  Options")
@@ -232,9 +254,9 @@ func runInit() error {
 	fmt.Println()
 	fmt.Println("Next steps:")
 	fmt.Println("  1. Review and edit the config file if needed")
-	fmt.Println("  2. Run 'eraser list-brokers' to see available brokers")
-	fmt.Println("  3. Run 'eraser send --dry-run' to preview emails")
-	fmt.Println("  4. Run 'eraser send' to send removal requests")
+	fmt.Println("  2. Run 'nospam list-brokers' to see available brokers")
+	fmt.Println("  3. Run 'nospam send --dry-run' to preview emails")
+	fmt.Println("  4. Run 'nospam send' to send removal requests")
 
 	return nil
 }
@@ -416,7 +438,7 @@ func runStatus(limit int) error {
 		return fmt.Errorf("failed to get monthly stats: %w", err)
 	}
 
-	fmt.Println("📊 Eraser Statistics")
+	fmt.Println("📊 NOSPAM.PM Statistics")
 	fmt.Println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 	fmt.Println()
 	fmt.Println("All Time:")
@@ -466,9 +488,9 @@ func runAddBroker() error {
 	fmt.Println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 	fmt.Println()
 
-	b := broker.Broker{}
-
-	b.Name = prompt(reader, "Broker name: ")
+	b := broker.Broker{
+		Name: prompt(reader, "Broker name: "),
+	}
 	b.ID = strings.ToLower(strings.ReplaceAll(b.Name, " ", "-"))
 	b.Email = prompt(reader, "Privacy/removal email: ")
 	b.Website = prompt(reader, "Website (optional): ")
@@ -935,19 +957,19 @@ This command uses headless Chrome to:
 
 Examples:
   # Fill a specific form URL
-  eraser fill --url "https://example.com/optout"
+  nospam fill --url "https://example.com/optout"
 
   # Fill form for a specific broker (using URL from pipeline)
-  eraser fill --broker spokeo
+  nospam fill --broker spokeo
 
   # Fill all pending forms from the pipeline
-  eraser fill --pending
+  nospam fill --pending
 
   # Fill with visible browser window (for debugging)
-  eraser fill --url "https://example.com/optout" --headless=false
+  nospam fill --url "https://example.com/optout" --headless=false
 
   # Fill form and wait for you to solve CAPTCHA, then auto-submit
-  eraser fill --url "https://example.com/optout" --headless=false --wait --submit`,
+  nospam fill --url "https://example.com/optout" --headless=false --wait --submit`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runFill(brokerID, formURL, headless, autoSubmit, screenshotDir, pending, waitForCaptcha)
 		},
@@ -957,7 +979,7 @@ Examples:
 	cmd.Flags().StringVar(&formURL, "url", "", "Direct URL to the opt-out form")
 	cmd.Flags().BoolVar(&headless, "headless", true, "Run browser in headless mode")
 	cmd.Flags().BoolVar(&autoSubmit, "submit", false, "Automatically submit the form after filling")
-	cmd.Flags().StringVar(&screenshotDir, "screenshots", "", "Directory to save screenshots (default: ~/.eraser/screenshots)")
+	cmd.Flags().StringVar(&screenshotDir, "screenshots", "", "Directory to save screenshots (default: ~/.nospam/screenshots)")
 	cmd.Flags().BoolVar(&pending, "pending", false, "Fill all pending forms from the pipeline")
 	cmd.Flags().BoolVar(&waitForCaptcha, "wait", false, "Wait for user to solve CAPTCHA before continuing (use with --headless=false)")
 
@@ -974,7 +996,7 @@ func runFill(brokerID, formURL string, headless, autoSubmit bool, screenshotDir 
 	// Set default screenshot directory
 	if screenshotDir == "" {
 		home, _ := os.UserHomeDir()
-		screenshotDir = filepath.Join(home, ".eraser", "screenshots")
+		screenshotDir = filepath.Join(home, ".nospam", "screenshots")
 	}
 
 	// Initialize history store
@@ -1185,16 +1207,16 @@ It follows redirects and verifies success based on the response content.
 
 Examples:
   # Confirm a specific URL
-  eraser confirm --url "https://broker.com/confirm?token=abc123"
+  nospam confirm --url "https://broker.com/confirm?token=abc123"
 
   # Confirm for a specific broker (using URL from pipeline)
-  eraser confirm --broker spokeo
+  nospam confirm --broker spokeo
 
   # Confirm all pending confirmation links
-  eraser confirm --pending
+  nospam confirm --pending
 
   # Preview without actually clicking (dry run)
-  eraser confirm --pending --dry-run
+  nospam confirm --pending --dry-run
 
 Safety features:
   - Domain validation ensures links are from known broker domains
@@ -1242,8 +1264,8 @@ func runConfirm(confirmURL, brokerID string, pending, validateDomain, dryRun boo
 			brokerDomains = append(brokerDomains, domain)
 
 			// Also add the bare domain without www prefix
-			if strings.HasPrefix(domain, "www.") {
-				brokerDomains = append(brokerDomains, strings.TrimPrefix(domain, "www."))
+			if after, ok := strings.CutPrefix(domain, "www."); ok {
+				brokerDomains = append(brokerDomains, after)
 			}
 		}
 	}
@@ -1433,9 +1455,9 @@ By default, this command shows what would be removed without making changes.
 Use --remove to actually remove the invalid brokers from the database.
 
 Examples:
-  eraser cleanup-bounces                 # Show bounced emails (dry run)
-  eraser cleanup-bounces --remove        # Remove bounced brokers
-  eraser cleanup-bounces --days 30       # Look back 30 days`,
+  nospam cleanup-bounces                 # Show bounced emails (dry run)
+  nospam cleanup-bounces --remove        # Remove bounced brokers
+  nospam cleanup-bounces --days 30       # Look back 30 days`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runCleanupBounces(remove, days)
 		},
@@ -1456,7 +1478,7 @@ func runCleanupBounces(remove bool, days int) error {
 
 	// Check if inbox is configured
 	if !cfg.Inbox.Enabled {
-		return fmt.Errorf("inbox monitoring not configured. Run 'eraser init' to set up")
+		return fmt.Errorf("inbox monitoring not configured. Run 'nospam init' to set up")
 	}
 
 	// Load broker database

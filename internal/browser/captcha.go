@@ -19,15 +19,15 @@ type CaptchaInfo struct {
 
 // CaptchaType constants
 const (
-	CaptchaTypeRecaptchaV2    = "recaptcha_v2"
-	CaptchaTypeRecaptchaV3    = "recaptcha_v3"
-	CaptchaTypeHCaptcha       = "hcaptcha"
-	CaptchaTypeTurnstile      = "cloudflare_turnstile"
-	CaptchaTypeFunCaptcha     = "funcaptcha"
-	CaptchaTypeImageCaptcha   = "image_captcha"
-	CaptchaTypeTextCaptcha    = "text_captcha"
-	CaptchaTypeCloudflare     = "cloudflare_challenge"
-	CaptchaTypeUnknown        = "unknown"
+	CaptchaTypeRecaptchaV2  = "recaptcha_v2"
+	CaptchaTypeRecaptchaV3  = "recaptcha_v3"
+	CaptchaTypeHCaptcha     = "hcaptcha"
+	CaptchaTypeTurnstile    = "cloudflare_turnstile"
+	CaptchaTypeFunCaptcha   = "funcaptcha"
+	CaptchaTypeImageCaptcha = "image_captcha"
+	CaptchaTypeTextCaptcha  = "text_captcha"
+	CaptchaTypeCloudflare   = "cloudflare_challenge"
+	CaptchaTypeUnknown      = "unknown"
 )
 
 // detectCaptcha checks the page for various CAPTCHA types
@@ -95,7 +95,7 @@ func detectRecaptchaV2(ctx context.Context) CaptchaInfo {
 		return {found: false};
 	})()`
 
-	var result map[string]interface{}
+	var result map[string]any
 	err := chromedp.Run(ctx, chromedp.Evaluate(js, &result))
 	if err != nil {
 		return CaptchaInfo{}
@@ -143,7 +143,7 @@ func detectRecaptchaV3(ctx context.Context) CaptchaInfo {
 		return {found: false};
 	})()`
 
-	var result map[string]interface{}
+	var result map[string]any
 	err := chromedp.Run(ctx, chromedp.Evaluate(js, &result))
 	if err != nil {
 		return CaptchaInfo{}
@@ -185,7 +185,7 @@ func detectHCaptcha(ctx context.Context) CaptchaInfo {
 		return {found: false};
 	})()`
 
-	var result map[string]interface{}
+	var result map[string]any
 	err := chromedp.Run(ctx, chromedp.Evaluate(js, &result))
 	if err != nil {
 		return CaptchaInfo{}
@@ -228,7 +228,7 @@ func detectTurnstile(ctx context.Context) CaptchaInfo {
 		return {found: false};
 	})()`
 
-	var result map[string]interface{}
+	var result map[string]any
 	err := chromedp.Run(ctx, chromedp.Evaluate(js, &result))
 	if err != nil {
 		return CaptchaInfo{}
@@ -265,7 +265,7 @@ func detectFunCaptcha(ctx context.Context) CaptchaInfo {
 		return {found: false};
 	})()`
 
-	var result map[string]interface{}
+	var result map[string]any
 	err := chromedp.Run(ctx, chromedp.Evaluate(js, &result))
 	if err != nil {
 		return CaptchaInfo{}
@@ -309,7 +309,7 @@ func detectCloudflareChallenge(ctx context.Context) CaptchaInfo {
 		return {found: false};
 	})()`
 
-	var result map[string]interface{}
+	var result map[string]any
 	err := chromedp.Run(ctx, chromedp.Evaluate(js, &result))
 	if err != nil {
 		return CaptchaInfo{}
@@ -360,7 +360,7 @@ func detectGenericCaptcha(ctx context.Context) CaptchaInfo {
 		return {found: false};
 	})()`
 
-	var result map[string]interface{}
+	var result map[string]any
 	err := chromedp.Run(ctx, chromedp.Evaluate(js, &result))
 	if err != nil {
 		return CaptchaInfo{}

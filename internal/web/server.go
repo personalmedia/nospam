@@ -2,7 +2,6 @@ package web
 
 import (
 	"context"
-	"crypto/rand"
 	"embed"
 	"encoding/json"
 	"fmt"
@@ -20,13 +19,12 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
-	"github.com/gorilla/csrf"
-	"github.com/eraser-privacy/eraser/internal/broker"
-	"github.com/eraser-privacy/eraser/internal/config"
-	"github.com/eraser-privacy/eraser/internal/email"
-	"github.com/eraser-privacy/eraser/internal/history"
-	"github.com/eraser-privacy/eraser/internal/inbox"
-	emaTemplate "github.com/eraser-privacy/eraser/internal/template"
+	"github.com/personalmedia/nospam/internal/broker"
+	"github.com/personalmedia/nospam/internal/config"
+	"github.com/personalmedia/nospam/internal/email"
+	"github.com/personalmedia/nospam/internal/history"
+	"github.com/personalmedia/nospam/internal/inbox"
+	emaTemplate "github.com/personalmedia/nospam/internal/template"
 )
 
 //go:embed static/*
@@ -36,9 +34,9 @@ var staticFS embed.FS
 var templatesFS embed.FS
 
 const (
-	defaultRateLimit   = 30
-	defaultRateWindow  = time.Minute
-	defaultSessionTTL  = 30 * time.Minute
+	defaultRateLimit  = 30
+	defaultRateWindow = time.Minute
+	defaultSessionTTL = 30 * time.Minute
 )
 
 type RateLimiter struct {
@@ -112,7 +110,6 @@ type Server struct {
 	templates      map[string]*template.Template
 	httpServer     *http.Server
 	port           int
-	csrfKey        []byte
 	sessions       *SessionStore
 	rateLimiter    *RateLimiter
 	jobManager     *JobManager
@@ -120,14 +117,10 @@ type Server struct {
 }
 
 func NewServer(port int, cfg *config.Config, configPath string, brokerDB *broker.BrokerDatabase, historyStore *history.Store, tmplEngine *emaTemplate.Engine) (*Server, error) {
-	csrfKey := make([]byte, 32)
-	if _, err := rand.Read(csrfKey); err != nil {
-		return nil, fmt.Errorf("failed to generate CSRF key: %w", err)
-	}
 
 	// Get data directory for job persistence
 	home, _ := os.UserHomeDir()
-	dataDir := filepath.Join(home, ".eraser")
+	dataDir := filepath.Join(home, ".nospam")
 
 	s := &Server{
 		config:         cfg,
@@ -136,7 +129,6 @@ func NewServer(port int, cfg *config.Config, configPath string, brokerDB *broker
 		historyStore:   historyStore,
 		tmplEngine:     tmplEngine,
 		port:           port,
-		csrfKey:        csrfKey,
 		sessions:       NewSessionStore(defaultSessionTTL),
 		rateLimiter:    NewRateLimiter(defaultRateLimit, defaultRateWindow),
 		jobManager:     NewJobManager(),
@@ -283,7 +275,7 @@ func (s *Server) Start() error {
 		openBrowser(url)
 	}()
 
-	fmt.Printf("Starting Eraser web UI at http://localhost:%d\n", s.port)
+	fmt.Printf("Starting NOSPAM.PM web UI at http://localhost:%d\n", s.port)
 	fmt.Println("Press Ctrl+C to stop")
 
 	if err := s.httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
@@ -377,17 +369,11 @@ func (s *Server) setupRouter() *chi.Mux {
 	r.Use(middleware.Compress(5))
 	r.Use(securityHeaders)
 
-	// CSRF protection - secure for localhost only
-	csrfMiddleware := csrf.Protect(
-		s.csrfKey,
-		csrf.Secure(false), // Allow HTTP for localhost
-		csrf.Path("/"),
-		csrf.HttpOnly(true),
-		csrf.SameSite(csrf.SameSiteLaxMode), // Lax mode for form submissions
-		csrf.RequestHeader("X-CSRF-Token"),  // For HTMX AJAX requests
-		csrf.TrustedOrigins([]string{"localhost", "127.0.0.1", fmt.Sprintf("localhost:%d", s.port), fmt.Sprintf("127.0.0.1:%d", s.port)}),
-	)
-	r.Use(csrfMiddleware)
+	// CSRF protection: the standard library's Fetch-Metadata check (Go 1.25+).
+	// Browsers attach Sec-Fetch-Site (or Origin) to every request, so any
+	// cross-site POST/PUT/DELETE is rejected with 403 without token bookkeeping.
+	// Same-origin browser requests and non-browser clients (curl) pass through.
+	r.Use(http.NewCrossOriginProtection().Handler)
 
 	// Static files
 	staticSub, _ := fs.Sub(staticFS, "static")
@@ -515,7 +501,7 @@ func (s *Server) handleDashboard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := map[string]interface{}{
+	data := map[string]any{
 		"Title":         "Dashboard",
 		"Profile":       s.config.Profile,
 		"BrokerCount":   len(s.brokerDB.Brokers),
@@ -524,7 +510,7 @@ func (s *Server) handleDashboard(w http.ResponseWriter, r *http.Request) {
 		"PipelineStats": s.getPipelineStats(),
 	}
 
-	s.renderWithCSRF(w, r, "dashboard.html", data)
+	s.renderPage(w, r, "dashboard.html", data)
 }
 
 func (s *Server) handleBrokers(w http.ResponseWriter, r *http.Request) {
@@ -535,7 +521,7 @@ func (s *Server) handleBrokers(w http.ResponseWriter, r *http.Request) {
 
 	brokers := s.getBrokersWithStatus(search, category, region, status)
 
-	data := map[string]interface{}{
+	data := map[string]any{
 		"Title":      "Data Brokers",
 		"Brokers":    brokers,
 		"Categories": s.getUniqueCategories(),
@@ -547,7 +533,7 @@ func (s *Server) handleBrokers(w http.ResponseWriter, r *http.Request) {
 		"Total":      len(s.brokerDB.Brokers),
 		"Filtered":   len(brokers),
 	}
-	s.renderWithCSRF(w, r, "brokers.html", data)
+	s.renderPage(w, r, "brokers.html", data)
 }
 
 func (s *Server) handleHistory(w http.ResponseWriter, r *http.Request) {
@@ -566,20 +552,20 @@ func (s *Server) handleHistory(w http.ResponseWriter, r *http.Request) {
 		filteredHistory = allHistory
 	}
 
-	data := map[string]interface{}{
+	data := map[string]any{
 		"Title":        "History",
 		"History":      filteredHistory,
 		"StatusFilter": statusFilter,
 	}
-	s.renderWithCSRF(w, r, "history.html", data)
+	s.renderPage(w, r, "history.html", data)
 }
 
 func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
-	data := map[string]interface{}{
+	data := map[string]any{
 		"Title":  "Settings",
 		"Config": s.config,
 	}
-	s.renderWithCSRF(w, r, "settings.html", data)
+	s.renderPage(w, r, "settings.html", data)
 }
 
 func (s *Server) handleSettingsInbox(w http.ResponseWriter, r *http.Request) {
@@ -619,13 +605,13 @@ func (s *Server) handleSettingsInbox(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) renderSettingsWithMessage(w http.ResponseWriter, r *http.Request, message string, success bool) {
-	data := map[string]interface{}{
+	data := map[string]any{
 		"Title":        "Settings",
 		"Config":       s.config,
 		"InboxMessage": message,
 		"InboxSuccess": success,
 	}
-	s.renderWithCSRF(w, r, "settings.html", data)
+	s.renderPage(w, r, "settings.html", data)
 }
 
 // API handlers
@@ -645,7 +631,7 @@ func (s *Server) handleAPIBrokers(w http.ResponseWriter, r *http.Request) {
 	brokers := s.getBrokersWithStatus(search, category, region, status)
 
 	// Returns broker list as HTML fragment for HTMX
-	s.renderPartial(w, "partials/broker-list.html", map[string]interface{}{
+	s.renderPartial(w, "partials/broker-list.html", map[string]any{
 		"Brokers":  brokers,
 		"Filtered": len(brokers),
 		"Total":    len(s.brokerDB.Brokers),
@@ -654,7 +640,7 @@ func (s *Server) handleAPIBrokers(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleAPIHistory(w http.ResponseWriter, r *http.Request) {
 	// Returns history as HTML fragment for HTMX
-	s.renderPartial(w, "partials/history-list.html", map[string]interface{}{
+	s.renderPartial(w, "partials/history-list.html", map[string]any{
 		"History": s.getRecentHistory(50),
 	})
 }
@@ -675,7 +661,7 @@ func (s *Server) handleAPIDeleteFailed(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	json.NewEncoder(w).Encode(map[string]interface{}{
+	json.NewEncoder(w).Encode(map[string]any{
 		"deleted": deleted,
 		"message": fmt.Sprintf("Deleted %d failed records", deleted),
 	})
@@ -777,7 +763,7 @@ func (s *Server) handleAPISendAll(w http.ResponseWriter, r *http.Request) {
 	// Check if a job is already running
 	if activeJob := s.jobManager.GetActive(); activeJob != nil {
 		w.WriteHeader(http.StatusConflict)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"error":  "A send job is already in progress",
 			"job_id": activeJob.ID,
 		})
@@ -848,7 +834,7 @@ func (s *Server) handleAPISendAll(w http.ResponseWriter, r *http.Request) {
 	go s.processSendJob(job, toSend, sender)
 
 	// Return job ID immediately
-	json.NewEncoder(w).Encode(map[string]interface{}{
+	json.NewEncoder(w).Encode(map[string]any{
 		"job_id": job.ID,
 		"total":  len(toSend),
 	})
@@ -856,9 +842,8 @@ func (s *Server) handleAPISendAll(w http.ResponseWriter, r *http.Request) {
 
 // Daily send limits by provider to avoid rate limiting
 const (
-	DailyLimitSMTP     = 250 // Gmail/SMTP: stay well under 500/day
-	DailyLimitSendGrid = 500 // SendGrid free tier
-	DailyLimitResend   = 500 // Resend reasonable daily batch
+	DailyLimitSMTP  = 250 // Gmail/SMTP: stay well under 500/day
+	DailyLimitBrevo = 300 // Brevo free plan cap
 )
 
 // processSendJob runs in a background goroutine to send emails
@@ -872,10 +857,8 @@ func (s *Server) processSendJob(job *Job, toSend []BrokerWithStatus, sender emai
 
 	// Set daily limit based on provider
 	dailyLimit := DailyLimitSMTP // Default for SMTP
-	if s.config.Email.Provider == "sendgrid" {
-		dailyLimit = DailyLimitSendGrid
-	} else if s.config.Email.Provider == "resend" {
-		dailyLimit = DailyLimitResend
+	if s.config.Email.Provider == "brevo" {
+		dailyLimit = DailyLimitBrevo
 	}
 	job.DailyLimit = dailyLimit
 
@@ -1018,9 +1001,9 @@ type Stats struct {
 // BrokerWithStatus combines broker info with history status
 type BrokerWithStatus struct {
 	broker.Broker
-	Status     string // "never", "sent", "failed"
-	LastSent   string // formatted date or empty
-	TotalSent  int
+	Status    string // "never", "sent", "failed"
+	LastSent  string // formatted date or empty
+	TotalSent int
 }
 
 // getBrokersWithStatus returns brokers with their history status
@@ -1123,10 +1106,7 @@ func (s *Server) getStats() Stats {
 		}
 	}
 
-	stats.Pending = stats.TotalBrokers - stats.Sent - stats.Failed
-	if stats.Pending < 0 {
-		stats.Pending = 0
-	}
+	stats.Pending = max(stats.TotalBrokers-stats.Sent-stats.Failed, 0)
 
 	return stats
 }
@@ -1139,7 +1119,7 @@ func (s *Server) getRecentHistory(limit int) []history.Record {
 	return records
 }
 
-func (s *Server) render(w http.ResponseWriter, name string, data interface{}) {
+func (s *Server) render(w http.ResponseWriter, name string, data any) {
 	tmpl, ok := s.templates[name]
 	if !ok {
 		http.Error(w, "Template not found: "+name, http.StatusInternalServerError)
@@ -1151,7 +1131,7 @@ func (s *Server) render(w http.ResponseWriter, name string, data interface{}) {
 	}
 }
 
-func (s *Server) renderPartial(w http.ResponseWriter, name string, data interface{}) {
+func (s *Server) renderPartial(w http.ResponseWriter, name string, data any) {
 	tmpl, ok := s.templates[name]
 	if !ok {
 		http.Error(w, "Template not found: "+name, http.StatusInternalServerError)
@@ -1164,11 +1144,7 @@ func (s *Server) renderPartial(w http.ResponseWriter, name string, data interfac
 	}
 }
 
-func (s *Server) renderWithCSRF(w http.ResponseWriter, r *http.Request, name string, data map[string]interface{}) {
-	// Add CSRF token to data
-	data["CSRFToken"] = csrf.Token(r)
-	data["CSRFField"] = template.HTML(fmt.Sprintf(`<input type="hidden" name="gorilla.csrf.Token" value="%s">`, csrf.Token(r)))
-
+func (s *Server) renderPage(w http.ResponseWriter, r *http.Request, name string, data map[string]any) {
 	tmpl, ok := s.templates[name]
 	if !ok {
 		http.Error(w, "Template not found: "+name, http.StatusInternalServerError)
@@ -1183,11 +1159,11 @@ func (s *Server) renderWithCSRF(w http.ResponseWriter, r *http.Request, name str
 // Setup wizard handlers
 
 func (s *Server) handleSetupWelcome(w http.ResponseWriter, r *http.Request) {
-	data := map[string]interface{}{
+	data := map[string]any{
 		"Title": "Setup",
 		"Step":  "welcome",
 	}
-	s.renderWithCSRF(w, r, "setup/welcome.html", data)
+	s.renderPage(w, r, "setup/welcome.html", data)
 }
 
 func (s *Server) handleSetupProfile(w http.ResponseWriter, r *http.Request) {
@@ -1219,13 +1195,13 @@ func (s *Server) handleSetupProfile(w http.ResponseWriter, r *http.Request) {
 		}
 
 		if len(errors) > 0 {
-			data := map[string]interface{}{
+			data := map[string]any{
 				"Title":   "Setup - Profile",
 				"Step":    "profile",
 				"Profile": profile,
 				"Errors":  errors,
 			}
-			s.renderWithCSRF(w, r, "setup/profile.html", data)
+			s.renderPage(w, r, "setup/profile.html", data)
 			return
 		}
 
@@ -1235,7 +1211,9 @@ func (s *Server) handleSetupProfile(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Session error", http.StatusInternalServerError)
 			return
 		}
-		s.updateSession(r, func(sess *Session) {
+		// Update by ID: a session created on this request has its cookie on the
+		// response only, so looking it up from the request cookie would miss it.
+		s.sessions.Update(session.ID, func(sess *Session) {
 			sess.Step = "email"
 			sess.Profile = profile
 		})
@@ -1248,12 +1226,12 @@ func (s *Server) handleSetupProfile(w http.ResponseWriter, r *http.Request) {
 	if session != nil {
 		profile = session.Profile
 	}
-	data := map[string]interface{}{
+	data := map[string]any{
 		"Title":   "Setup - Profile",
 		"Step":    "profile",
 		"Profile": profile,
 	}
-	s.renderWithCSRF(w, r, "setup/profile.html", data)
+	s.renderPage(w, r, "setup/profile.html", data)
 }
 
 func (s *Server) handleSetupEmail(w http.ResponseWriter, r *http.Request) {
@@ -1266,46 +1244,66 @@ func (s *Server) handleSetupEmail(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method == "POST" {
 		emailCfg := config.Email{
-			Provider: "smtp",
+			Provider: strings.TrimSpace(r.FormValue("provider")),
 			From:     session.Profile.Email,
+		}
+		if emailCfg.Provider == "" {
+			emailCfg.Provider = "brevo"
 		}
 
 		errors := make(map[string]string)
 
-		// Parse SMTP configuration (Gmail SMTP)
-		emailCfg.SMTP.Host = strings.TrimSpace(r.FormValue("smtp_host"))
-		fmt.Sscanf(r.FormValue("smtp_port"), "%d", &emailCfg.SMTP.Port)
-		emailCfg.SMTP.Username = strings.TrimSpace(r.FormValue("smtp_username"))
-		emailCfg.SMTP.Password = strings.TrimSpace(r.FormValue("smtp_password"))
-		emailCfg.SMTP.UseTLS = r.FormValue("smtp_tls") == "on"
+		switch emailCfg.Provider {
+		case "brevo":
+			emailCfg.Brevo.APIKey = strings.TrimSpace(r.FormValue("brevo_api_key"))
+			if from := strings.TrimSpace(r.FormValue("brevo_from")); from != "" {
+				emailCfg.From = from
+			}
+			if emailCfg.Brevo.ResolvedAPIKey() == "" {
+				errors["brevo_api_key"] = "Brevo API key is required (or export " + config.BrevoAPIKeyEnv + ")"
+			}
+			if err := email.ValidateEmail(emailCfg.From); err != nil {
+				errors["brevo_from"] = "Enter a valid sender address"
+			}
+		case "smtp":
+			// Parse SMTP configuration (Gmail SMTP)
+			emailCfg.SMTP.Host = strings.TrimSpace(r.FormValue("smtp_host"))
+			fmt.Sscanf(r.FormValue("smtp_port"), "%d", &emailCfg.SMTP.Port)
+			emailCfg.SMTP.Username = strings.TrimSpace(r.FormValue("smtp_username"))
+			emailCfg.SMTP.Password = strings.TrimSpace(r.FormValue("smtp_password"))
+			emailCfg.SMTP.UseTLS = r.FormValue("smtp_tls") == "on"
 
-		// Validate required fields
-		if emailCfg.SMTP.Host == "" {
-			errors["smtp_host"] = "SMTP host is required"
-		}
-		if emailCfg.SMTP.Port == 0 {
-			errors["smtp_port"] = "SMTP port is required"
-		}
-		if emailCfg.SMTP.Username == "" {
-			errors["smtp_username"] = "Gmail address is required"
-		}
-		if emailCfg.SMTP.Password == "" {
-			errors["smtp_password"] = "App password is required"
-		}
-		// Enforce TLS when using authentication
-		if !emailCfg.SMTP.UseTLS && emailCfg.SMTP.Username != "" {
-			errors["smtp_tls"] = "TLS is required for Gmail"
+			// Validate required fields
+			if emailCfg.SMTP.Host == "" {
+				errors["smtp_host"] = "SMTP host is required"
+			}
+			if emailCfg.SMTP.Port == 0 {
+				errors["smtp_port"] = "SMTP port is required"
+			}
+			if emailCfg.SMTP.Username == "" {
+				errors["smtp_username"] = "Gmail address is required"
+			}
+			if emailCfg.SMTP.Password == "" {
+				errors["smtp_password"] = "App password is required"
+			}
+			// Enforce TLS when using authentication
+			if !emailCfg.SMTP.UseTLS && emailCfg.SMTP.Username != "" {
+				errors["smtp_tls"] = "TLS is required for Gmail"
+			}
+		default:
+			errors["provider"] = "Choose Brevo or Gmail SMTP"
+			emailCfg.Provider = "brevo"
 		}
 
 		if len(errors) > 0 {
-			data := map[string]interface{}{
-				"Title":   "Setup - Gmail",
+			data := map[string]any{
+				"Title":   "Setup - Email",
 				"Step":    "email",
 				"Profile": session.Profile,
 				"Email":   emailCfg,
 				"Errors":  errors,
 			}
-			s.renderWithCSRF(w, r, "setup/email.html", data)
+			s.renderPage(w, r, "setup/email.html", data)
 			return
 		}
 
@@ -1318,21 +1316,27 @@ func (s *Server) handleSetupEmail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Set Gmail defaults for new setups
+	// Set defaults for new setups: Brevo first, Gmail SMTP prefilled as the alternative
 	emailCfg := session.Email
+	if emailCfg.Provider == "" {
+		emailCfg.Provider = "brevo"
+	}
+	if emailCfg.From == "" {
+		emailCfg.From = session.Profile.Email
+	}
 	if emailCfg.SMTP.Host == "" {
 		emailCfg.SMTP.Host = "smtp.gmail.com"
 		emailCfg.SMTP.Port = 465
 		emailCfg.SMTP.UseTLS = true
 	}
 
-	data := map[string]interface{}{
-		"Title":   "Setup - Gmail",
+	data := map[string]any{
+		"Title":   "Setup - Email",
 		"Step":    "email",
 		"Profile": session.Profile,
 		"Email":   emailCfg,
 	}
-	s.renderWithCSRF(w, r, "setup/email.html", data)
+	s.renderPage(w, r, "setup/email.html", data)
 }
 
 func (s *Server) handleSetupTest(w http.ResponseWriter, r *http.Request) {
@@ -1347,13 +1351,13 @@ func (s *Server) handleSetupTest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := map[string]interface{}{
+	data := map[string]any{
 		"Title":   "Setup - Test",
 		"Step":    "test",
 		"Profile": session.Profile,
 		"Email":   session.Email,
 	}
-	s.renderWithCSRF(w, r, "setup/test.html", data)
+	s.renderPage(w, r, "setup/test.html", data)
 }
 
 func (s *Server) handleSetupTestSend(w http.ResponseWriter, r *http.Request) {
@@ -1381,15 +1385,15 @@ func (s *Server) handleSetupTestSend(w http.ResponseWriter, r *http.Request) {
 	testMsg := email.Message{
 		To:      session.Profile.Email,
 		From:    session.Email.From,
-		Subject: "Eraser Test Email",
+		Subject: "NOSPAM.PM Test Email",
 		Body: fmt.Sprintf(`Hello %s,
 
-This is a test email from Eraser to verify your email configuration is working correctly.
+This is a test email from NOSPAM.PM to verify your email configuration is working correctly.
 
 If you received this email, your setup is complete and you're ready to start sending data removal requests!
 
 Best,
-Eraser`, session.Profile.FirstName),
+NOSPAM.PM`, session.Profile.FirstName),
 	}
 
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
@@ -1446,11 +1450,11 @@ func (s *Server) handleSetupComplete(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := config.Save(s.configPath, cfg); err != nil {
-		data := map[string]interface{}{
+		data := map[string]any{
 			"Title": "Setup - Error",
 			"Error": err.Error(),
 		}
-		s.renderWithCSRF(w, r, "setup/complete.html", data)
+		s.renderPage(w, r, "setup/complete.html", data)
 		return
 	}
 
@@ -1460,12 +1464,12 @@ func (s *Server) handleSetupComplete(w http.ResponseWriter, r *http.Request) {
 	// Clear session - credentials are now saved to config file
 	s.clearSession(w, r)
 
-	data := map[string]interface{}{
+	data := map[string]any{
 		"Title":   "Setup Complete",
 		"Step":    "complete",
 		"Profile": session.Profile,
 	}
-	s.renderWithCSRF(w, r, "setup/complete.html", data)
+	s.renderPage(w, r, "setup/complete.html", data)
 }
 
 // Secure session helpers - credentials stored server-side only
@@ -1473,7 +1477,7 @@ func (s *Server) handleSetupComplete(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) getOrCreateSession(w http.ResponseWriter, r *http.Request) *Session {
 	// Check for existing session
-	cookie, err := r.Cookie("eraser_session")
+	cookie, err := r.Cookie("nospam_session")
 	if err == nil && cookie.Value != "" {
 		session := s.sessions.Get(cookie.Value)
 		if session != nil {
@@ -1489,7 +1493,7 @@ func (s *Server) getOrCreateSession(w http.ResponseWriter, r *http.Request) *Ses
 
 	// Set secure session cookie (ID only, no credentials)
 	http.SetCookie(w, &http.Cookie{
-		Name:     "eraser_session",
+		Name:     "nospam_session",
 		Value:    sessionID,
 		Path:     "/",
 		MaxAge:   1800, // 30 minutes
@@ -1502,7 +1506,7 @@ func (s *Server) getOrCreateSession(w http.ResponseWriter, r *http.Request) *Ses
 }
 
 func (s *Server) getSession(r *http.Request) *Session {
-	cookie, err := r.Cookie("eraser_session")
+	cookie, err := r.Cookie("nospam_session")
 	if err != nil || cookie.Value == "" {
 		return nil
 	}
@@ -1510,7 +1514,7 @@ func (s *Server) getSession(r *http.Request) *Session {
 }
 
 func (s *Server) updateSession(r *http.Request, updateFn func(*Session)) bool {
-	cookie, err := r.Cookie("eraser_session")
+	cookie, err := r.Cookie("nospam_session")
 	if err != nil || cookie.Value == "" {
 		return false
 	}
@@ -1518,13 +1522,13 @@ func (s *Server) updateSession(r *http.Request, updateFn func(*Session)) bool {
 }
 
 func (s *Server) clearSession(w http.ResponseWriter, r *http.Request) {
-	cookie, err := r.Cookie("eraser_session")
+	cookie, err := r.Cookie("nospam_session")
 	if err == nil && cookie.Value != "" {
 		s.sessions.Delete(cookie.Value)
 	}
 
 	http.SetCookie(w, &http.Cookie{
-		Name:     "eraser_session",
+		Name:     "nospam_session",
 		Value:    "",
 		Path:     "/",
 		MaxAge:   -1,
@@ -1617,7 +1621,7 @@ func (s *Server) handlePipeline(w http.ResponseWriter, r *http.Request) {
 		pendingTasks, _ = s.historyStore.GetPendingTasks("", "pending")
 	}
 
-	data := map[string]interface{}{
+	data := map[string]any{
 		"Title":           "Pipeline Status",
 		"PipelineStats":   pipelineStats,
 		"RecentResponses": recentResponses,
@@ -1625,7 +1629,7 @@ func (s *Server) handlePipeline(w http.ResponseWriter, r *http.Request) {
 		"InboxConfigured": s.config.Inbox.Enabled,
 	}
 
-	s.renderWithCSRF(w, r, "pipeline.html", data)
+	s.renderPage(w, r, "pipeline.html", data)
 }
 
 func (s *Server) handleForms(w http.ResponseWriter, r *http.Request) {
@@ -1727,7 +1731,7 @@ func (s *Server) handleTasks(w http.ResponseWriter, r *http.Request) {
 	// Get items needing review count
 	needsReviewCount := len(reviewItems)
 
-	data := map[string]interface{}{
+	data := map[string]any{
 		"Title":              "Action Needed",
 		"Tasks":              tasks,
 		"CompletedTasksList": completedTasksList,
@@ -1748,7 +1752,7 @@ func (s *Server) handleTasks(w http.ResponseWriter, r *http.Request) {
 		"TotalActionItems":   totalActionItems + needsReviewCount,
 	}
 
-	s.renderWithCSRF(w, r, "tasks.html", data)
+	s.renderPage(w, r, "tasks.html", data)
 }
 
 func (s *Server) handleTaskDetail(w http.ResponseWriter, r *http.Request) {
@@ -1767,12 +1771,12 @@ func (s *Server) handleTaskDetail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := map[string]interface{}{
+	data := map[string]any{
 		"Title": "Task Detail",
 		"Task":  task,
 	}
 
-	s.renderWithCSRF(w, r, "task-detail.html", data)
+	s.renderPage(w, r, "task-detail.html", data)
 }
 
 func (s *Server) handleTaskComplete(w http.ResponseWriter, r *http.Request) {
@@ -1877,14 +1881,14 @@ func (s *Server) handleTaskHelper(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	data := map[string]interface{}{
+	data := map[string]any{
 		"Title":          fmt.Sprintf("CAPTCHA Task: %s", task.BrokerName),
 		"Task":           task,
 		"ProfileData":    profileData,
 		"OrderedProfile": orderedProfile,
 	}
 
-	s.renderWithCSRF(w, r, "task-helper.html", data)
+	s.renderPage(w, r, "task-helper.html", data)
 }
 
 func (s *Server) handleAPIPipelineStats(w http.ResponseWriter, r *http.Request) {
@@ -1919,7 +1923,7 @@ func (s *Server) handleAPIResponses(w http.ResponseWriter, r *http.Request) {
 		responses, _ = s.historyStore.GetBrokerResponses(responseType, needsReview, 50)
 	}
 
-	s.renderPartial(w, "partials/response-list.html", map[string]interface{}{
+	s.renderPartial(w, "partials/response-list.html", map[string]any{
 		"Responses": responses,
 	})
 }
@@ -1936,7 +1940,7 @@ func (s *Server) handleAPITasks(w http.ResponseWriter, r *http.Request) {
 		tasks, _ = s.historyStore.GetPendingTasks(history.TaskType(taskType), status)
 	}
 
-	s.renderPartial(w, "partials/task-list.html", map[string]interface{}{
+	s.renderPartial(w, "partials/task-list.html", map[string]any{
 		"Tasks":    tasks,
 		"TaskType": taskType,
 		"Status":   status,
@@ -2050,7 +2054,7 @@ func (s *Server) handleAPIInboxScan(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// Auto-archive processed emails to the Eraser folder
+	// Auto-archive processed emails to the NOSPAM.PM folder
 	var archived int
 	if s.config.Inbox.AutoArchive && len(processedUIDs) > 0 {
 		if err := monitor.ArchiveEmails(processedUIDs, s.config.Inbox.ArchiveFolder); err != nil {
@@ -2459,11 +2463,11 @@ func (s *Server) handleAPIJobActive(w http.ResponseWriter, r *http.Request) {
 
 	job := s.jobManager.GetActive()
 	if job == nil {
-		json.NewEncoder(w).Encode(map[string]interface{}{"job": nil})
+		json.NewEncoder(w).Encode(map[string]any{"job": nil})
 		return
 	}
 
-	json.NewEncoder(w).Encode(map[string]interface{}{"job": job.ToJSON()})
+	json.NewEncoder(w).Encode(map[string]any{"job": job.ToJSON()})
 }
 
 // handleAPIJobStatus returns the status of a specific job
@@ -2498,4 +2502,3 @@ func (s *Server) handleAPIJobCancel(w http.ResponseWriter, r *http.Request) {
 	job.Cancel()
 	json.NewEncoder(w).Encode(map[string]string{"status": "cancelled"})
 }
-
