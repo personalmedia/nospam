@@ -587,8 +587,9 @@ func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleSettingsInbox(w http.ResponseWriter, r *http.Request) {
+	loc := i18n.FromContext(r.Context())
 	if err := r.ParseForm(); err != nil {
-		s.renderSettingsWithMessage(w, r, "Failed to parse form", false)
+		s.renderSettingsWithMessage(w, r, loc.T("web.flash.parse_failed"), false)
 		return
 	}
 
@@ -597,7 +598,7 @@ func (s *Server) handleSettingsInbox(w http.ResponseWriter, r *http.Request) {
 
 	// Validate required fields
 	if email == "" || password == "" {
-		s.renderSettingsWithMessage(w, r, "Email and password are required", false)
+		s.renderSettingsWithMessage(w, r, loc.T("web.flash.inbox_fields_required"), false)
 		return
 	}
 
@@ -615,11 +616,11 @@ func (s *Server) handleSettingsInbox(w http.ResponseWriter, r *http.Request) {
 
 	// Save config
 	if err := config.Save(s.configPath, s.config); err != nil {
-		s.renderSettingsWithMessage(w, r, "Failed to save configuration: "+err.Error(), false)
+		s.renderSettingsWithMessage(w, r, loc.T("web.flash.save_failed")+" "+err.Error(), false)
 		return
 	}
 
-	s.renderSettingsWithMessage(w, r, "Inbox monitoring enabled successfully!", true)
+	s.renderSettingsWithMessage(w, r, loc.T("web.flash.inbox_enabled"), true)
 }
 
 func (s *Server) renderSettingsWithMessage(w http.ResponseWriter, r *http.Request, message string, success bool) {
@@ -666,9 +667,10 @@ func (s *Server) handleAPIHistory(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleAPIDeleteFailed(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
+	loc := i18n.FromContext(r.Context())
 	if s.historyStore == nil {
 		w.WriteHeader(http.StatusInternalServerError)
-		json.NewEncoder(w).Encode(map[string]string{"error": "Database not available"})
+		json.NewEncoder(w).Encode(map[string]string{"error": loc.T("web.err.db_unavailable")})
 		return
 	}
 
@@ -681,7 +683,7 @@ func (s *Server) handleAPIDeleteFailed(w http.ResponseWriter, r *http.Request) {
 
 	json.NewEncoder(w).Encode(map[string]any{
 		"deleted": deleted,
-		"message": fmt.Sprintf("Deleted %d failed records", deleted),
+		"message": loc.N("web.history.deleted", int(deleted)),
 	})
 }
 

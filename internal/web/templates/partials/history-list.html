@@ -27,9 +27,9 @@
                     </div>
                     <div class="text-right flex-shrink-0">
                         {{if eq .Status "sent"}}
-                        <span class="badge badge-success">Sent</span>
+                        <span class="badge badge-success">{{label $.Loc "status" "sent"}}</span>
                         {{else}}
-                        <span class="badge badge-error">Failed</span>
+                        <span class="badge badge-error">{{label $.Loc "status" "failed"}}</span>
                         {{end}}
                         <p class="text-xs text-muted mt-1">{{formatTime $.Loc .SentAt}}</p>
                     </div>
@@ -57,9 +57,9 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
         </svg>
     </div>
-    <p class="text-secondary mb-2">No removal requests sent yet.</p>
+    <p class="text-secondary mb-2">{{$.Loc.T "web.history.none_sent"}}</p>
     <p class="text-sm text-muted">
-        Go to <a href="/brokers" class="text-accent hover:underline">Data Brokers</a> to start sending requests.
+        {{$.Loc.T "web.history.go_before"}} <a href="/brokers" class="text-accent hover:underline">{{$.Loc.T "web.brokers.title"}}</a> {{$.Loc.T "web.history.go_after"}}
     </p>
 </div>
 {{end}}

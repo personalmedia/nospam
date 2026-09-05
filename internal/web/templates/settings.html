@@ -2,8 +2,8 @@
 <div class="fade-in-up">
     <!-- Header -->
     <div class="mb-8">
-        <h1 class="font-display text-3xl font-bold text-primary">Settings</h1>
-        <p class="text-secondary mt-1">Manage your profile and email configuration</p>
+        <h1 class="font-display text-3xl font-bold text-primary">{{$.Loc.T "web.settings.title"}}</h1>
+        <p class="text-secondary mt-1">{{$.Loc.T "web.settings.subtitle"}}</p>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -15,27 +15,27 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                     </svg>
                 </div>
-                <h2 class="font-display text-lg font-semibold text-primary">Profile Information</h2>
+                <h2 class="font-display text-lg font-semibold text-primary">{{$.Loc.T "web.settings.profile"}}</h2>
             </div>
 
             {{if .Config}}
             <div class="space-y-4">
                 <div class="flex items-start justify-between py-3 border-b border-[var(--border-subtle)]">
                     <div>
-                        <p class="text-sm text-muted">Name</p>
+                        <p class="text-sm text-muted">{{$.Loc.T "web.settings.name"}}</p>
                         <p class="text-primary font-medium">{{.Config.Profile.FirstName}} {{.Config.Profile.LastName}}</p>
                     </div>
                 </div>
                 <div class="flex items-start justify-between py-3 border-b border-[var(--border-subtle)]">
                     <div>
-                        <p class="text-sm text-muted">Email</p>
+                        <p class="text-sm text-muted">{{$.Loc.T "web.settings.email"}}</p>
                         <p class="text-primary">{{.Config.Profile.Email}}</p>
                     </div>
                 </div>
                 {{if .Config.Profile.Address}}
                 <div class="flex items-start justify-between py-3 border-b border-[var(--border-subtle)]">
                     <div>
-                        <p class="text-sm text-muted">Address</p>
+                        <p class="text-sm text-muted">{{$.Loc.T "web.setup.profile.address"}}</p>
                         <p class="text-secondary text-sm">
                             {{.Config.Profile.Address}}<br>
                             {{.Config.Profile.City}}, {{.Config.Profile.State}} {{.Config.Profile.ZipCode}}<br>
@@ -47,14 +47,14 @@
                 {{if .Config.Profile.Phone}}
                 <div class="flex items-start justify-between py-3">
                     <div>
-                        <p class="text-sm text-muted">Phone</p>
+                        <p class="text-sm text-muted">{{$.Loc.T "web.setup.profile.phone"}}</p>
                         <p class="text-secondary">{{.Config.Profile.Phone}}</p>
                     </div>
                 </div>
                 {{end}}
             </div>
             {{else}}
-            <p class="text-muted">No profile configured.</p>
+            <p class="text-muted">{{$.Loc.T "web.settings.no_profile"}}</p>
             {{end}}
 
             <div class="mt-6">
@@ -62,7 +62,7 @@
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
                     </svg>
-                    Edit Profile
+                    {{$.Loc.T "web.settings.edit_profile"}}
                 </a>
             </div>
         </div>
@@ -75,42 +75,42 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                     </svg>
                 </div>
-                <h2 class="font-display text-lg font-semibold text-primary">Email Configuration</h2>
+                <h2 class="font-display text-lg font-semibold text-primary">{{$.Loc.T "web.settings.email_config"}}</h2>
             </div>
 
             {{if .Config}}
             <div class="space-y-4">
                 <div class="flex items-start justify-between py-3 border-b border-[var(--border-subtle)]">
                     <div>
-                        <p class="text-sm text-muted">Provider</p>
+                        <p class="text-sm text-muted">{{$.Loc.T "web.settings.provider"}}</p>
                         <p class="text-primary font-medium">{{if eq .Config.Email.Provider "brevo"}}Brevo API{{else}}Gmail SMTP{{end}}</p>
                     </div>
-                    <span class="badge badge-success">Active</span>
+                    <span class="badge badge-success">{{$.Loc.T "web.settings.active"}}</span>
                 </div>
                 <div class="flex items-start justify-between py-3 border-b border-[var(--border-subtle)]">
                     <div>
-                        <p class="text-sm text-muted">From Address</p>
+                        <p class="text-sm text-muted">{{$.Loc.T "web.setup.email.from"}}</p>
                         <p class="text-secondary">{{.Config.Email.From}}</p>
                     </div>
                 </div>
                 {{if eq .Config.Email.Provider "brevo"}}
                 <div class="flex items-start justify-between py-3">
                     <div>
-                        <p class="text-sm text-muted">API Key</p>
-                        <p class="text-secondary">{{if .Config.Email.Brevo.APIKey}}Stored in config{{else}}From $BREVO_API_KEY{{end}}</p>
+                        <p class="text-sm text-muted">{{$.Loc.T "web.settings.api_key"}}</p>
+                        <p class="text-secondary">{{if .Config.Email.Brevo.APIKey}}{{$.Loc.T "web.settings.key_in_config"}}{{else}}{{$.Loc.T "web.settings.key_from_env"}}{{end}}</p>
                     </div>
                 </div>
                 {{else}}
                 <div class="flex items-start justify-between py-3">
                     <div>
-                        <p class="text-sm text-muted">SMTP Server</p>
+                        <p class="text-sm text-muted">{{$.Loc.T "web.settings.smtp_server"}}</p>
                         <p class="text-secondary">{{.Config.Email.SMTP.Host}}:{{.Config.Email.SMTP.Port}}</p>
                     </div>
                 </div>
                 {{end}}
             </div>
             {{else}}
-            <p class="text-muted">No email configured.</p>
+            <p class="text-muted">{{$.Loc.T "web.settings.no_email"}}</p>
             {{end}}
 
             <div class="mt-6">
@@ -118,7 +118,7 @@
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
                     </svg>
-                    Edit Email Settings
+                    {{$.Loc.T "web.settings.edit_email"}}
                 </a>
             </div>
         </div>
@@ -132,8 +132,8 @@
                     </svg>
                 </div>
                 <div>
-                    <h2 class="font-display text-lg font-semibold text-primary">Inbox Monitoring</h2>
-                    <p class="text-sm text-muted">Monitor your inbox for broker responses</p>
+                    <h2 class="font-display text-lg font-semibold text-primary">{{$.Loc.T "web.settings.inbox"}}</h2>
+                    <p class="text-sm text-muted">{{$.Loc.T "web.settings.inbox_hint"}}</p>
                 </div>
             </div>
 
@@ -141,20 +141,20 @@
             <div class="space-y-4 mb-6">
                 <div class="flex items-center justify-between py-3 border-b border-[var(--border-subtle)]">
                     <div>
-                        <p class="text-sm text-muted">Status</p>
-                        <p class="text-primary font-medium">Enabled</p>
+                        <p class="text-sm text-muted">{{$.Loc.T "web.settings.status"}}</p>
+                        <p class="text-primary font-medium">{{$.Loc.T "web.settings.enabled"}}</p>
                     </div>
-                    <span class="badge badge-success">Active</span>
+                    <span class="badge badge-success">{{$.Loc.T "web.settings.active"}}</span>
                 </div>
                 <div class="flex items-start justify-between py-3 border-b border-[var(--border-subtle)]">
                     <div>
-                        <p class="text-sm text-muted">Email</p>
+                        <p class="text-sm text-muted">{{$.Loc.T "web.settings.email"}}</p>
                         <p class="text-secondary">{{.Config.Inbox.Email}}</p>
                     </div>
                 </div>
                 <div class="flex items-start justify-between py-3">
                     <div>
-                        <p class="text-sm text-muted">Provider</p>
+                        <p class="text-sm text-muted">{{$.Loc.T "web.settings.provider"}}</p>
                         <p class="text-secondary">{{if eq .Config.Inbox.Provider "gmail"}}Gmail IMAP{{else}}{{.Config.Inbox.Provider}}{{end}}</p>
                     </div>
                 </div>
@@ -163,12 +163,12 @@
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
                 </svg>
-                Edit Settings
+                {{$.Loc.T "web.settings.edit"}}
             </button>
             {{else}}
             <div class="p-4 rounded-xl mb-6" style="background: var(--bg-elevated);">
                 <p class="text-secondary text-sm">
-                    Enable inbox monitoring to automatically detect broker responses like confirmation links and form requirements.
+                    {{$.Loc.T "web.settings.inbox_explain"}}
                 </p>
             </div>
             {{end}}
@@ -176,17 +176,17 @@
             <form id="inbox-form" method="POST" action="/settings/inbox" class="{{if and .Config .Config.Inbox .Config.Inbox.Enabled}}hidden {{end}}space-y-4 mt-4">
 
                 <div class="p-4 rounded-xl" style="background: rgba(245, 158, 11, 0.1);">
-                    <h3 class="font-medium text-warning mb-2">Gmail Setup Instructions</h3>
+                    <h3 class="font-medium text-warning mb-2">{{$.Loc.T "web.settings.gmail_title"}}</h3>
                     <ol class="text-sm text-secondary space-y-1 list-decimal list-inside">
-                        <li>Enable 2-Step Verification in your Google Account</li>
-                        <li>Go to <a href="https://myaccount.google.com/apppasswords" target="_blank" class="text-accent hover:underline">App Passwords</a></li>
-                        <li>Create a new app password for "Mail"</li>
-                        <li>Enable IMAP in Gmail: Settings → See all settings → Forwarding and POP/IMAP</li>
+                        <li>{{$.Loc.T "web.settings.gmail1"}}</li>
+                        <li>{{$.Loc.T "web.settings.gmail2_before"}} <a href="https://myaccount.google.com/apppasswords" target="_blank" class="text-accent hover:underline">{{$.Loc.T "web.setup.email.gmail2_link"}}</a></li>
+                        <li>{{$.Loc.T "web.settings.gmail3"}}</li>
+                        <li>{{$.Loc.T "web.settings.gmail4"}}</li>
                     </ol>
                 </div>
 
                 <div>
-                    <label for="inbox_email" class="label">Gmail Address</label>
+                    <label for="inbox_email" class="label">{{$.Loc.T "web.setup.email.gmail_address"}}</label>
                     <input type="email" name="inbox_email" id="inbox_email"
                         value="{{if and .Config .Config.Inbox}}{{.Config.Inbox.Email}}{{else if .Config}}{{.Config.Profile.Email}}{{end}}"
                         class="input"
@@ -194,12 +194,12 @@
                 </div>
 
                 <div>
-                    <label for="inbox_password" class="label">App Password</label>
+                    <label for="inbox_password" class="label">{{$.Loc.T "web.setup.email.app_password"}}</label>
                     <input type="password" name="inbox_password" id="inbox_password"
                         value="{{if and .Config .Config.Inbox}}{{.Config.Inbox.Password}}{{end}}"
                         class="input"
                         placeholder="xxxx xxxx xxxx xxxx">
-                    <p class="text-xs text-muted mt-1">Your 16-character Google App Password (not your regular password)</p>
+                    <p class="text-xs text-muted mt-1">{{$.Loc.T "web.settings.app_password_hint"}}</p>
                 </div>
 
                 <div class="flex items-center gap-3 pt-2">
@@ -207,11 +207,11 @@
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                         </svg>
-                        Enable Inbox Monitoring
+                        {{$.Loc.T "web.settings.enable_inbox"}}
                     </button>
                     {{if and .Config .Config.Inbox .Config.Inbox.Enabled}}
                     <button type="button" onclick="document.getElementById('inbox-form').classList.add('hidden')" class="btn btn-ghost">
-                        Cancel
+                        {{$.Loc.T "js.common.cancel"}}
                     </button>
                     {{end}}
                 </div>
@@ -232,30 +232,37 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
                     </svg>
                 </div>
-                <h2 class="font-display text-lg font-semibold text-primary">Request Options</h2>
+                <h2 class="font-display text-lg font-semibold text-primary">{{$.Loc.T "web.settings.options"}}</h2>
             </div>
 
             {{if .Config}}
             <div class="space-y-4">
                 <div class="flex items-start justify-between py-3 border-b border-[var(--border-subtle)]">
                     <div>
-                        <p class="text-sm text-muted">Default Template</p>
+                        <p class="text-sm text-muted">{{$.Loc.T "web.settings.template"}}</p>
                     </div>
                     <span class="badge badge-neutral">{{.Config.Options.Template}}</span>
                 </div>
                 <div class="flex items-start justify-between py-3 border-b border-[var(--border-subtle)]">
                     <div>
-                        <p class="text-sm text-muted">Rate Limit</p>
-                        <p class="text-secondary">{{.Config.Options.RateLimitMs}}ms between emails</p>
+                        <p class="text-sm text-muted">{{$.Loc.T "web.settings.cli_language"}}</p>
+                        <p class="text-xs text-muted">{{$.Loc.T "web.settings.cli_language_hint"}}</p>
+                    </div>
+                    <span class="badge badge-neutral">{{if .Config.Options.Language}}{{$.Loc.T (printf "lang.%s" .Config.Options.Language)}}{{else}}{{$.Loc.T "web.settings.auto"}}{{end}}</span>
+                </div>
+                <div class="flex items-start justify-between py-3 border-b border-[var(--border-subtle)]">
+                    <div>
+                        <p class="text-sm text-muted">{{$.Loc.T "web.settings.rate_limit"}}</p>
+                        <p class="text-secondary">{{$.Loc.T "web.settings.rate_limit_value" (dict "Ms" .Config.Options.RateLimitMs)}}</p>
                     </div>
                 </div>
                 {{if .Config.Options.Regions}}
                 <div class="flex items-start justify-between py-3">
                     <div>
-                        <p class="text-sm text-muted">Target Regions</p>
+                        <p class="text-sm text-muted">{{$.Loc.T "web.settings.regions"}}</p>
                         <div class="flex gap-2 mt-1">
                             {{range .Config.Options.Regions}}
-                            <span class="badge badge-neutral uppercase">{{.}}</span>
+                            <span class="badge badge-neutral">{{label $.Loc "region" .}}</span>
                             {{end}}
                         </div>
                     </div>
@@ -263,7 +270,7 @@
                 {{end}}
             </div>
             {{else}}
-            <p class="text-muted">No options configured.</p>
+            <p class="text-muted">{{$.Loc.T "web.settings.no_options"}}</p>
             {{end}}
         </div>
 
@@ -276,8 +283,8 @@
                     </svg>
                 </div>
                 <div>
-                    <h2 class="font-display text-lg font-semibold text-error">Danger Zone</h2>
-                    <p class="text-sm text-muted">These actions are irreversible</p>
+                    <h2 class="font-display text-lg font-semibold text-error">{{$.Loc.T "web.settings.danger"}}</h2>
+                    <p class="text-sm text-muted">{{$.Loc.T "web.settings.danger_hint"}}</p>
                 </div>
             </div>
 
@@ -286,13 +293,13 @@
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                     </svg>
-                    Clear All History
+                    {{$.Loc.T "web.settings.clear_history"}}
                 </button>
                 <button class="btn btn-danger w-full justify-start">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                     </svg>
-                    Reset Configuration
+                    {{$.Loc.T "web.settings.reset_config"}}
                 </button>
             </div>
         </div>
