@@ -5119,3 +5119,223 @@ brokers:
       opt_out_url: https://www.zs.com/data-request
       region: us
       category: marketing
+    - id: adform
+      name: Adform
+      email: dpo@adform.com
+      website: https://site.adform.com
+      region: eu
+      category: marketing
+    - id: altares
+      name: Altares - D&B
+      email: dpo@altares.com
+      website: https://www.altares.com
+      region: eu
+      category: marketing
+    - id: az-direct
+      name: AZ Direct (Germany)
+      email: datenschutz@az-direct.com
+      website: https://www.az-direct.com
+      region: eu
+      category: marketing
+    - id: az-direct-austria
+      name: AZ Direct Österreich
+      email: datenschutz@bertelsmann.at
+      website: https://at.az-direct.com
+      region: eu
+      category: marketing
+    - id: black-tiger-belgium
+      name: Black Tiger Belgium
+      email: privacy@blacktiger.tech
+      website: https://blacktiger.tech
+      region: eu
+      category: marketing
+    - id: capaneo
+      name: Capaneo (formerly Schober)
+      email: datenschutz@capaneo.de
+      website: https://capaneo.de
+      region: eu
+      category: marketing
+    - id: company-info
+      name: Company.info
+      email: service@company.info
+      website: https://www.companyinfo.nl
+      region: eu
+      category: people-search
+    - id: companydata
+      name: CompanyData.com (BoldData)
+      email: info@companydata.com
+      website: https://companydata.com
+      region: eu
+      category: marketing
+    - id: criteo
+      name: Criteo
+      email: dpo@criteo.com
+      website: https://www.criteo.com
+      opt_out_url: https://www.criteo.com/privacy/disable-criteo-services-on-internet-browsers/
+      region: eu
+      category: marketing
+    - id: dealfront
+      name: Dealfront (Leadfeeder)
+      email: privacy@leadfeeder.com
+      website: https://www.leadfeeder.com
+      opt_out_url: https://privacycockpit.leadfeeder.com/
+      region: eu
+      category: marketing
+    - id: dtm-deutsche-tele-medien
+      name: DTM Deutsche Tele Medien (Das Telefonbuch, Das Örtliche)
+      email: datenschutz@dtme.de
+      website: https://www.dtme.de
+      opt_out_url: https://www.dtme.de/ihr-eintrag/privat-eintrag-loeschen/
+      region: eu
+      category: people-search
+    - id: ellisphere
+      name: Ellisphere
+      email: dpo@ellisphere.com
+      website: https://www.ellisphere.com
+      region: eu
+      category: marketing
+    - id: emerse
+      name: Emerse
+      email: dataprotectionofficer@emerse.com
+      website: https://emerse.com
+      region: eu
+      category: marketing
+    - id: equativ
+      name: Equativ
+      email: dpo@equativ.com
+      website: https://equativ.com
+      opt_out_url: https://privacy.equativ.com/user-rights-hub/
+      region: eu
+      category: marketing
+    - id: herold
+      name: HEROLD Business Data
+      email: datenschutz@herold.at
+      website: https://www.herold.at
+      opt_out_url: https://www.herold.at/telefonbucheintrag/
+      region: eu
+      category: people-search
+    - id: infobel
+      name: Infobel
+      email: dpo@infobel.com
+      website: https://www.infobelpro.com
+      opt_out_url: https://dpo.infobel.com
+      region: eu
+      category: marketing
+    - id: informa-dnb-spain
+      name: Informa D&B (eInforma)
+      email: dpo@informa.es
+      website: https://www.informa.es
+      region: eu
+      category: marketing
+    - id: intescia-societeinfo
+      name: Intescia (Societeinfo)
+      email: rgpd@intescia.com
+      website: https://societeinfo.com
+      region: eu
+      category: marketing
+    - id: kaspr
+      name: Kaspr
+      email: privacy@kaspr.io
+      website: https://www.kaspr.io
+      opt_out_url: https://kaspr.privacy.saymine.io/kaspr
+      region: eu
+      category: marketing
+    - id: kompass
+      name: Kompass
+      email: dpo@kompass.com
+      website: https://www.kompass.com
+      region: eu
+      category: marketing
+    - id: nomination
+      name: Nomination
+      email: privacy@nomination.fr
+      website: https://www.nomination.fr
+      opt_out_url: http://www.nomination.fr/etes-vous-dans-Nomination-fr/
+      region: eu
+      category: marketing
+    - id: north-data
+      name: North Data
+      email: privacy@northdata.com
+      website: https://www.northdata.com
+      region: eu
+      category: people-search
+    - id: numberly
+      name: Numberly
+      email: dpo@numberly.com
+      website: https://numberly.com
+      opt_out_url: https://mmtro.com/privacy/fr/
+      region: eu
+      category: marketing
+    - id: ogury
+      name: Ogury
+      email: dpo@ogury.co
+      website: https://ogury.com
+      opt_out_url: https://ogury.com/user-choice-portal/
+      region: eu
+      category: marketing
+    - id: pappers
+      name: Pappers
+      email: contact@pappers.fr
+      website: https://www.pappers.fr
+      opt_out_url: https://www.pappers.fr/reclamation
+      region: eu
+      category: people-search
+    - id: ratsit
+      name: Ratsit
+      email: gdpr@ratsit.se
+      website: https://www.ratsit.se
+      opt_out_url: https://www.ratsit.se/tabort
+      region: eu
+      category: people-search
+    - id: rtb-house
+      name: RTB House
+      email: dpo@rtbhouse.com
+      website: https://www.rtbhouse.com
+      opt_out_url: https://optout.rtbhouse.com
+      region: eu
+      category: marketing
+    - id: sirdata
+      name: Sirdata
+      email: dpo@sirdata.fr
+      website: https://www.sirdata.io
+      opt_out_url: https://www.sirdata.io/en/exercice-des-droits/
+      region: eu
+      category: marketing
+    - id: societe-com
+      name: Societe.com
+      email: dpo@societe.com
+      website: https://www.societe.com
+      region: eu
+      category: people-search
+    - id: solocal
+      name: Solocal (PagesJaunes, PagesBlanches)
+      email: dpo@solocal.com
+      website: https://www.solocal.com
+      region: eu
+      category: people-search
+    - id: tda-analytics
+      name: TDA Analytics
+      email: privacyofficer@tda-analytics.nl
+      website: https://tda-analytics.nl
+      region: eu
+      category: marketing
+    - id: virtual-minds
+      name: Virtual Minds
+      email: data.privacy@virtualminds.com
+      website: https://virtualminds.com
+      opt_out_url: https://virtualminds.com/opt-in-opt-out/
+      region: eu
+      category: marketing
+    - id: weborama
+      name: Weborama
+      email: privacy@weborama.com
+      website: https://weborama.com
+      region: eu
+      category: marketing
+    - id: zeliq
+      name: Zeliq
+      email: privacy@zeliq.com
+      website: https://www.zeliq.com
+      opt_out_url: https://www.zeliq.com/compliance/do-not-sell-informations
+      region: eu
+      category: marketing
