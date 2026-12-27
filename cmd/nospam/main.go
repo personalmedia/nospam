@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 	"unicode/utf8"
 
@@ -214,7 +215,29 @@ func resolveBrokerPath() string {
 	if brokerFile != "" {
 		return brokerFile
 	}
-	return "data/brokers.yaml"
+	exe, err := os.Executable()
+	if err == nil {
+		exe, err = filepath.EvalSymlinks(exe)
+	}
+	if err != nil {
+		exe = ""
+	}
+	return defaultBrokerPath(exe)
+}
+
+// defaultBrokerPath returns data/brokers.yaml in the working directory, or
+// the copy shipped next to the executable when the working directory has
+// none, so an unpacked release runs from anywhere.
+func defaultBrokerPath(exe string) string {
+	local := filepath.Join("data", "brokers.yaml")
+	if _, err := os.Stat(local); err == nil || exe == "" {
+		return local
+	}
+	shipped := filepath.Join(filepath.Dir(exe), local)
+	if _, err := os.Stat(shipped); err == nil {
+		return shipped
+	}
+	return local
 }
 
 // truncateString shortens s to maxLen runes for display.

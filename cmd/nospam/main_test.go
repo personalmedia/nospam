@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -80,5 +82,34 @@ func TestPrintRowsAlignsOnRunes(t *testing.T) {
 	}
 	if width != 8 {
 		t.Errorf("rune width = %d", width)
+	}
+}
+
+func TestDefaultBrokerPath(t *testing.T) {
+	local := filepath.Join("data", "brokers.yaml")
+	release, work := t.TempDir(), t.TempDir()
+	exe := filepath.Join(release, "nospam")
+	t.Chdir(work)
+
+	addDB := func(dir string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Join(dir, "data"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, local), nil, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if got := defaultBrokerPath(exe); got != local {
+		t.Errorf("no database anywhere: got %q, want %q", got, local)
+	}
+	addDB(release)
+	if got, want := defaultBrokerPath(exe), filepath.Join(release, local); got != want {
+		t.Errorf("database next to the executable: got %q, want %q", got, want)
+	}
+	addDB(work)
+	if got := defaultBrokerPath(exe); got != local {
+		t.Errorf("working directory must win: got %q, want %q", got, local)
 	}
 }
