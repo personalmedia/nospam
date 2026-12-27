@@ -314,9 +314,13 @@ type BrokerStatus struct {
 }
 
 func (s *Store) GetAllBrokerStatuses() (map[string]BrokerStatus, error) {
-	query := `SELECT broker_id, MAX(sent_at) as last_sent,
-		(SELECT status FROM removal_requests r2 WHERE r2.broker_id = r.broker_id ORDER BY sent_at DESC LIMIT 1),
-		COUNT(*) FROM removal_requests r GROUP BY broker_id`
+	// sent_at is read from a plain column, not MAX(sent_at): the driver only
+	// converts values to time.Time when the column has a declared type.
+	query := `SELECT r.broker_id, r.sent_at, r.status,
+		(SELECT COUNT(*) FROM removal_requests c WHERE c.broker_id = r.broker_id)
+		FROM removal_requests r WHERE r.id = (
+			SELECT id FROM removal_requests l WHERE l.broker_id = r.broker_id ORDER BY sent_at DESC LIMIT 1
+		)`
 
 	rows, err := s.db.Query(query)
 	if err != nil {
