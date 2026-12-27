@@ -33,7 +33,7 @@ nospam/
 │           ├── ccpa.tmpl
 │           └── generic.tmpl
 ├── data/brokers.yaml        # 750+ data broker database
-└── .github/workflows/       # GitHub Actions for monthly automation
+└── .github/workflows/ci.yml # Tests and govulncheck on every pull request and push to main
 ```
 
 ## Key Concepts
