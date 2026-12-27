@@ -27,6 +27,11 @@
 #    --arch <GOARCH>      Target arch (default: host). e.g. amd64, arm64
 #    --all                Cross-compile for linux, darwin and windows on both
 #                         amd64 and arm64. Overrides --os / --arch.
+#    --package            Also pack each binary with data/brokers.yaml, the
+#                         example config and the README into a release archive
+#                         (.tar.gz, or .zip for Windows) and write SHA256SUMS.
+#    --restart            Restart the pmnospam systemd service once the build
+#                         has succeeded (for the server that runs it).
 #    --version <string>   Version string to embed (default: `git describe`).
 #    --output <dir>       Output directory (default: the directory of this
 #                         script, i.e. ./bin).
@@ -42,6 +47,8 @@
 #    bin/build.sh                       # update deps, scan, test, build for host
 #    bin/build.sh --skip-update         # build from the committed go.mod
 #    bin/build.sh --all --version 1.2.0 # cross-compile all six targets
+#    bin/build.sh --skip-update --all --package --version 1.2.0  # release files
+#    bin/build.sh --restart             # build, then restart the service
 #    bin/build.sh --os linux --arch arm64 --skip-tests
 # =============================================================================
 set -euo pipefail
@@ -58,6 +65,9 @@ DO_VULN=1
 DO_TESTS=1
 DO_CSS=1
 BUILD_ALL=0
+DO_PACKAGE=0
+DO_RESTART=0
+SERVICE_NAME="pmnospam"
 TARGET_OS="$(go env GOOS 2>/dev/null || echo linux)"
 TARGET_ARCH="$(go env GOARCH 2>/dev/null || echo amd64)"
 VERSION=""
@@ -89,6 +99,8 @@ while [[ $# -gt 0 ]]; do
         --skip-tests)   DO_TESTS=0 ;;
         --skip-css)     DO_CSS=0 ;;
         --all)          BUILD_ALL=1 ;;
+        --package)      DO_PACKAGE=1 ;;
+        --restart)      DO_RESTART=1 ;;
         --os)           [[ $# -ge 2 ]] || fail "--os requires a value"; TARGET_OS="$2"; shift ;;
         --arch)         [[ $# -ge 2 ]] || fail "--arch requires a value"; TARGET_ARCH="$2"; shift ;;
         --version)      [[ $# -ge 2 ]] || fail "--version requires a value"; VERSION="$2"; shift ;;
@@ -99,8 +111,26 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 
+# Missing tools are reported now rather than after a full build.
+if [[ $DO_RESTART -eq 1 ]]; then
+    command -v systemctl >/dev/null 2>&1 || fail "--restart needs systemd (systemctl not found)"
+fi
+if [[ $DO_PACKAGE -eq 1 ]]; then
+    if [[ $BUILD_ALL -eq 1 || "$TARGET_OS" == "windows" ]]; then
+        command -v zip >/dev/null 2>&1 || fail "--package needs zip for the Windows archives"
+    fi
+    if command -v sha256sum >/dev/null 2>&1; then
+        SHA256=(sha256sum)
+    elif command -v shasum >/dev/null 2>&1; then
+        SHA256=(shasum -a 256)
+    else
+        fail "--package needs sha256sum or shasum"
+    fi
+fi
+
 cd "$PROJECT_ROOT"
 mkdir -p "$OUTPUT_DIR"
+OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
 
 # ---------------------------------------------------------------- step 1 ----
 step "1/6  Checking Go toolchain"
@@ -213,15 +243,53 @@ build_one() {
         go build -trimpath -ldflags "$LDFLAGS" -o "$out" "$MAIN_PKG"
 }
 
+ARCHIVES=()
+STAGE_ROOT=""
+if [[ $DO_PACKAGE -eq 1 ]]; then
+    STAGE_ROOT="$(mktemp -d)"
+    trap 'rm -rf "$STAGE_ROOT"' EXIT
+fi
+
+# Pack one binary with the files it needs at run time. The broker database
+# keeps its data/ path: nospam looks for it next to the executable.
+package_one() {
+    local goos="$1" goarch="$2" binary="$3" ext="$4"
+    local name="${BINARY_NAME}-${VERSION#v}-${goos}-${goarch}"
+    local stage="${STAGE_ROOT}/${name}" archive
+    mkdir -p "$stage/data"
+    cp "$binary" "$stage/${BINARY_NAME}${ext}"
+    cp data/brokers.yaml "$stage/data/"
+    cp README.md config.example.yaml "$stage/"
+    if [[ "$goos" == "windows" ]]; then
+        archive="${name}.zip"
+        rm -f "${OUTPUT_DIR}/${archive}"
+        (cd "$STAGE_ROOT" && zip -qr "${OUTPUT_DIR}/${archive}" "$name")
+    else
+        archive="${name}.tar.gz"
+        tar -czf "${OUTPUT_DIR}/${archive}" -C "$STAGE_ROOT" "$name"
+    fi
+    info "packed ${archive}"
+    ARCHIVES+=("$archive")
+}
+
 if [[ $BUILD_ALL -eq 1 ]]; then
     for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
         goos="${target%/*}"; goarch="${target#*/}"
         ext=""; [[ "$goos" == "windows" ]] && ext=".exe"
-        build_one "$goos" "$goarch" "${OUTPUT_DIR}/${BINARY_NAME}-${goos}-${goarch}${ext}"
+        out="${OUTPUT_DIR}/${BINARY_NAME}-${goos}-${goarch}${ext}"
+        build_one "$goos" "$goarch" "$out"
+        if [[ $DO_PACKAGE -eq 1 ]]; then package_one "$goos" "$goarch" "$out" "$ext"; fi
     done
 else
     ext=""; [[ "$TARGET_OS" == "windows" ]] && ext=".exe"
-    build_one "$TARGET_OS" "$TARGET_ARCH" "${OUTPUT_DIR}/${BINARY_NAME}${ext}"
+    out="${OUTPUT_DIR}/${BINARY_NAME}${ext}"
+    build_one "$TARGET_OS" "$TARGET_ARCH" "$out"
+    if [[ $DO_PACKAGE -eq 1 ]]; then package_one "$TARGET_OS" "$TARGET_ARCH" "$out" "$ext"; fi
+fi
+
+if [[ $DO_PACKAGE -eq 1 ]]; then
+    (cd "$OUTPUT_DIR" && "${SHA256[@]}" "${ARCHIVES[@]}" > SHA256SUMS)
+    ok "wrote SHA256SUMS for ${#ARCHIVES[@]} archive(s)"
 fi
 
 step "Done"
@@ -230,6 +298,8 @@ if [[ $BUILD_ALL -eq 0 && "$TARGET_OS" == "$(go env GOOS)" && "$TARGET_ARCH" == 
     printf '\n    Run it:  %s/%s --help\n' "$OUTPUT_DIR" "$BINARY_NAME"
 fi
 
-
-systemctl stop pmnospam
-systemctl start pmnospam
+if [[ $DO_RESTART -eq 1 ]]; then
+    step "Restarting ${SERVICE_NAME}"
+    systemctl restart "$SERVICE_NAME"
+    ok "${SERVICE_NAME} restarted"
+fi

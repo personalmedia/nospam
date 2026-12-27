@@ -14,6 +14,22 @@ NOSPAM.PM is a fork of [Eraser](https://github.com/digisamroc/eraser) by digisam
 
 ## Install
 
+### Prebuilt binaries
+
+Download the archive for your system from the [releases page](https://github.com/personalmedia/nospam/releases): Linux and macOS (`.tar.gz`) or Windows (`.zip`), each for `amd64` and `arm64`. For example, on 64-bit Linux:
+
+```bash
+tar -xzf nospam-1.0.0-linux-amd64.tar.gz
+cd nospam-1.0.0-linux-amd64
+./nospam serve
+```
+
+Keep the `data` folder next to the binary: it holds the broker database. `SHA256SUMS` lists the checksum of every archive. The binaries are not code-signed, so macOS and Windows may ask you to confirm the first launch.
+
+In the examples below, replace `bin/nospam` with the path to the unpacked binary.
+
+### From source
+
 Requires [Go 1.27+](https://go.dev/dl/).
 
 ```bash
@@ -22,7 +38,7 @@ cd nospam
 bin/build.sh
 ```
 
-`bin/build.sh` updates dependencies, runs `govulncheck`, runs the tests and writes a static binary to `bin/nospam`. Run `bin/build.sh --help` for the options (`--skip-update` for a reproducible build from the committed `go.mod`, `--all` to cross-compile).
+`bin/build.sh` updates dependencies, runs `govulncheck`, runs the tests and writes a static binary to `bin/nospam`. Run `bin/build.sh --help` for the options (`--skip-update` for a reproducible build from the committed `go.mod`, `--all` to cross-compile, `--package` to make the release archives, `--restart` to restart the `pmnospam` systemd service after the build).
 
 ## Email provider
 
